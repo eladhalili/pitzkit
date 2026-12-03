@@ -727,7 +727,7 @@ if(SYNC_ON)(async()=>{
   if(t.id==='syncIn'||t.id==='gateIn'){denied=false;const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(pr)}catch(err){if(/popup|operation-not-supported/i.test(err.code||''))auth.signInWithRedirect(pr);else syncStatus('הכניסה לא הצליחה. נסו שוב.')}}
   if(t.id==='syncOut'){dbRef&&dbRef.off();dbRef=null;syncPush=null;try{localStorage.removeItem('pitzkit-authed')}catch(e){}await auth.signOut();document.documentElement.classList.add('locked')}});
  auth.onAuthStateChanged(async user=>{
-  if(!user){dbRef=null;syncPush=null;syncStatus();if(!denied&&$('gateMsg')&&document.documentElement.classList.contains('locked'))$('gateMsg').textContent='כדי להיכנס, מתחברים עם חשבון הגוגל.';return}
+  if(!user){dbRef=null;syncPush=null;syncStatus();try{localStorage.removeItem('pitzkit-authed')}catch(e){}document.documentElement.classList.add('locked');if(!denied&&$('gateMsg')&&document.documentElement.classList.contains('locked'))$('gateMsg').textContent='כדי להיכנס, מתחברים עם חשבון הגוגל.';return}
   const ref=db.ref('h/main');
   try{const snap=await ref.get();const tree=snap.val()||{};
    const remote={};for(const K in tree)for(const c in tree[K])remote[K+'/'+c]=tree[K][c];
