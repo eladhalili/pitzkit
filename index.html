@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#e8e0f2">
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{if((/github\.io$/.test(location.hostname)||/synctest/.test(location.search))&&!localStorage.getItem("pitzkit-authed"))document.documentElement.classList.add("locked")}catch(e){}</script>
+<script>try{if(/github\.io$/.test(location.hostname)||/synctest/.test(location.search))document.documentElement.classList.add("locked")}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>פיצקית</title>
@@ -132,7 +132,7 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button class="callbtn" id="openCalls" aria-label="אנשי קשר חשובים"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>
   </div>
 
-  <div id="gate"><div class="card" style="max-width:360px;width:100%;text-align:center"><h1 style="margin-top:0">פיצקית</h1><p id="gateMsg">כדי להיכנס, מתחברים עם חשבון הגוגל.</p><button class="btn" id="gateIn" style="width:100%;min-height:52px">כניסה עם גוגל</button></div></div>
+  <div id="gate"><div class="card" style="max-width:360px;width:100%;text-align:center"><h1 style="margin-top:0">פיצקית</h1><p id="gateMsg">בודק כניסה…</p><button class="btn" id="gateIn" style="width:100%;min-height:52px;display:none">כניסה עם גוגל</button></div></div>
   <section class="view on" id="v-home">
     <div class="card hero">
       <h1 id="hTitle">שבוע</h1>
@@ -717,18 +717,21 @@ function applyRemote(tree){const f={};for(const K in tree||{})for(const c in tre
  keep(()=>go(cur()))}
 document.addEventListener('focusout',()=>{if(pendingRender){pendingRender=false;setTimeout(()=>keep(()=>go(cur())),50)}});
 function syncStatus(msg,user){const el=$('syncBox');if(!el)return;el.innerHTML=user?`<p class="small" style="margin:0">מחובר כ-${esc(user.email)}. כל שינוי מסונכרן אוטומטית.</p><button class="mini" id="syncOut">התנתקות</button>`:`<p class="small" style="margin:0 0 8px">${esc(msg||'לא מחובר. השינויים נשמרים רק בטלפון הזה.')}</p><button class="btn" id="syncIn">כניסה עם גוגל</button>`}
+function gate(msg,btn){const m=$('gateMsg'),b=$('gateIn');if(m)m.textContent=msg;if(b)b.style.display=btn?'':'none'}
 function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
 if(SYNC_ON)(async()=>{
  const box=document.createElement('div');box.className='card';box.id='syncBox';box.style.marginTop='14px';const home=$('v-home');home.insertBefore(box,home.querySelector('.foot')||null);syncStatus('מתחבר…');
- try{for(const f of ['firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js'])await loadScript('vendor/'+f)}catch(e){syncStatus('אין חיבור לאינטרנט. השינויים נשמרים בטלפון.');return}
+ try{for(const f of ['firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js'])await loadScript('vendor/'+f)}catch(e){syncStatus('אין חיבור לאינטרנט. השינויים נשמרים בטלפון.');gate('אין חיבור לאינטרנט. נסו שוב כשיש חיבור.',false);return}
  firebase.initializeApp(FB);const auth=firebase.auth(),db=firebase.database();
  auth.getRedirectResult().catch(()=>{});
  document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='syncIn'||t.id==='gateIn'){denied=false;const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(pr)}catch(err){if(/popup|operation-not-supported/i.test(err.code||''))auth.signInWithRedirect(pr);else syncStatus('הכניסה לא הצליחה. נסו שוב.')}}
   if(t.id==='syncOut'){dbRef&&dbRef.off();dbRef=null;syncPush=null;try{localStorage.removeItem('pitzkit-authed')}catch(e){}await auth.signOut();document.documentElement.classList.add('locked')}});
- auth.onAuthStateChanged(async user=>{
-  if(!user){dbRef=null;syncPush=null;syncStatus();try{localStorage.removeItem('pitzkit-authed')}catch(e){}document.documentElement.classList.add('locked');if(!denied&&$('gateMsg')&&document.documentElement.classList.contains('locked'))$('gateMsg').textContent='כדי להיכנס, מתחברים עם חשבון הגוגל.';return}
-  const ref=db.ref('h/main');
+ const ALLOWED=['elad1991halili@gmail.com','maayanmilner9@gmail.com'];
+ const lock=()=>document.documentElement.classList.add('locked'),unlock=()=>document.documentElement.classList.remove('locked');
+ let merging=false;
+ async function connect(user){
+  if(dbRef||merging)return;merging=true;const ref=db.ref('h/main');
   try{const snap=await ref.get();const tree=snap.val()||{};
    const remote={};for(const K in tree)for(const c in tree[K])remote[K+'/'+c]=tree[K][c];
    const local=flat(S),extra={};for(const p in local)if(!(p in remote))extra[p]=local[p];
@@ -737,8 +740,18 @@ if(SYNC_ON)(async()=>{
    lastFlat={};dbRef=ref;applyRemote(merged);lastFlat=flat(S);
    syncPush=()=>{clearTimeout(pushT);pushT=setTimeout(pushNow,400)};
    ref.on('value',s=>applyRemote(s.val()||{}),err=>syncStatus('אין הרשאה. החשבון הזה לא ברשימת המורשים.'));
-   syncStatus('',user);try{localStorage.setItem('pitzkit-authed','1')}catch(e){}document.documentElement.classList.remove('locked');
-  }catch(err){syncStatus('החשבון '+user.email+' לא מורשה לגשת לנתונים של פיצקית.');dbRef=null;if($('gateMsg')){denied=true;$('gateMsg').textContent='החשבון '+user.email+' לא מורשה. נסו חשבון אחר.';await auth.signOut()}}
+   syncStatus('',user);
+  }catch(err){
+   if(/permission/i.test((err&&(err.code||err.message))||'')){denied=true;lock();gate('החשבון '+user.email+' לא מורשה. נסו חשבון אחר.',true);await auth.signOut()}
+   else syncStatus('אין חיבור כרגע. השינויים נשמרים בטלפון ויסתנכרנו כשיחזור האינטרנט.');
+  }finally{merging=false}
+ }
+ auth.onAuthStateChanged(async user=>{
+  if(!user){if(dbRef)dbRef.off();dbRef=null;syncPush=null;syncStatus();try{localStorage.removeItem('pitzkit-authed')}catch(e){}lock();if(!denied)gate('כדי להיכנס, מתחברים עם חשבון הגוגל.',true);else $('gateIn').style.display='';return}
+  if(!ALLOWED.includes((user.email||'').toLowerCase())){denied=true;lock();gate('החשבון '+user.email+' לא מורשה. נסו חשבון אחר.',true);await auth.signOut();return}
+  try{localStorage.setItem('pitzkit-authed','1')}catch(e){}unlock();syncStatus('מתחבר…');
+  db.ref('.info/connected').on('value',c=>{if(c.val()&&auth.currentUser)connect(auth.currentUser)});
+  connect(user);
  });
 })();
 }
