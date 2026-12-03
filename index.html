@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#e8e0f2">
+<title>פיצקית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: רך, רגוע, מעודד. בלי אדום, בלי ספירה לאחור
+   IDEA: מחברת תכנון זוגית לפני לידה, עם רשימות שמסמנים
+   PICTURE: מסך הבית עצמו: השבוע, פס התקדמות אחד, שלוש משימות, אריחים
+   COLOUR and TYPE: לבנדר דומיננטי, מרווה תומך, שזיף לכותרות. Varela Round + Assistant
+   LAYOUT: עמודה אחת לטלפון, כרטיסים מעוגלים, חלוניות שנפתחות */
+:root{color-scheme:only light;
+--bg:#e8e0f2;--card:#f8f5fc;--ink:#2b2433;
+--soft:#6d6378;--lav:#b9a6e0;--lav2:#e2d8f2;
+--sage:#8fbf9c;--sage2:#e6f2e9;--sagei:#2f5d3d;
+--plum:#5b3f86;--line:#dcd3e8;--sh:#5b3f8612;--lav3:#dcd2f0;--warm:#f6f1ea}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Assistant",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Varela Round","Assistant",sans-serif;font-weight:400;color:var(--plum);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:28px}h2{font-size:20px}h3{font-size:17px}
+p{margin:6px 0}
+a{color:var(--plum)}
+ul{list-style:none;margin:0;padding:0}
+button{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.brand{font-family:"Varela Round";font-size:22px;color:var(--plum);background:none;border:0;cursor:pointer;padding:6px 0}
+.callbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--lav2);display:grid;place-content:center;cursor:pointer}
+.callbtn svg,.dot svg{width:20px;height:20px;stroke:var(--plum);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 2px 14px var(--sh)}
+.hero{background:linear-gradient(160deg,var(--lav2),var(--card))}
+.hero p{color:var(--soft);font-size:15px;margin:4px 0 0}
+.bar{height:8px;background:var(--lav2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--lav));border-radius:99px;transition:width .5s}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:12px}
+.prow span{font-size:14px;color:var(--soft)}.prow .bar{grid-column:1/-1}
+.small,.note{font-size:14px;color:var(--soft)}
+.note{display:block}
+.week li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.week li:first-child{border:0}
+.linkbtn{background:none;border:0;color:var(--plum);font-weight:600;cursor:pointer;padding:10px 0 2px;min-height:44px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:76px;box-shadow:0 2px 10px var(--sh)}
+.tile .hd{display:flex;align-items:center;gap:10px}
+.tile h3{font-size:16px;line-height:1.25}
+.tile .bar{height:5px;margin-top:auto}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+.dot{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-content:center}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.back{background:none;border:0;cursor:pointer;color:var(--plum);font-weight:600;padding:8px 0;min-height:44px}
+.intro{color:var(--soft);margin:6px 0 12px}
+details.grp{background:var(--card);border-radius:18px;margin-bottom:10px;box-shadow:0 2px 10px var(--sh);overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary .bar{grid-column:1/-1;height:5px}
+.items{padding:0 16px 12px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.ck{appearance:none;width:26px;height:26px;border:2px solid var(--lav);border-radius:9px;margin:2px 0 0;cursor:pointer;display:grid;place-content:center;background:var(--card)}
+.ck:checked{background:var(--sage);border-color:var(--sage)}
+.ck:checked::after{content:"";width:8px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item.done .nm{text-decoration:line-through;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;align-items:center}
+.mini{background:none;border:0;padding:4px 0;font-size:13px;color:var(--soft);text-decoration:underline;cursor:pointer}
+.add{display:flex;gap:8px;padding:8px 0 2px;flex-wrap:wrap}
+input[type=text],input[type=number],input[type=date],input[type=tel],select,textarea{font:16px "Assistant";padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.add input[type=text]{flex:1 1 160px;width:auto}
+.add input[type=date]{flex:0 1 150px;width:auto}
+.add select{flex:0 1 110px;width:auto}
+.btn{border:0;cursor:pointer;background:var(--plum);color:var(--card);padding:10px 16px;border-radius:12px;font-weight:600;min-height:44px}
+.btn.ghost{background:var(--lav2);color:var(--plum)}
+.tip{background:var(--sage2);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.tip h3{color:var(--sagei);margin-bottom:2px}
+.tip p{margin:2px 0;font-size:15px}
+.ev{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;margin-inline-start:6px;vertical-align:2px;white-space:nowrap}
+.ev.g{background:var(--sage2);color:var(--sagei)}.ev.m{background:var(--lav2);color:var(--plum)}.ev.w{background:var(--line);color:var(--soft)}
+.src{font-size:14px;color:var(--soft)}.src li{padding:3px 0}.src a{overflow-wrap:anywhere}
+.stat{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.stat button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer;min-height:32px}
+.stat button.on{background:var(--plum);color:var(--card);border-color:var(--plum)}
+.price{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:14px;color:var(--soft)}
+.price input{width:110px;min-height:36px;padding:6px 10px}
+.sign{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sign:first-of-type{border:0}
+.timer{text-align:center}
+.timer .big{font-family:"Varela Round";font-size:40px;color:var(--plum);line-height:1.1;margin:8px 0}
+.timer .btn{min-width:180px;font-size:18px;padding:14px 20px}
+.tline{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.field{margin:10px 0}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mres{font-family:"Varela Round";font-size:30px;color:var(--plum);line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;border-top:1px solid var(--line);text-align:start}
+td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.entry{border-top:1px solid var(--line);padding:12px 0}
+.entry img{width:100%;border-radius:14px;margin-top:8px;display:block}
+.sheet{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet .pane{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px 28px;max-height:85vh;overflow:auto}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.crow a.btn{text-decoration:none;display:inline-grid;place-content:center}
+.info{padding:10px 0;border-top:1px solid var(--line)}.info:first-of-type{border-top:0}.info .note{display:block}
+.due{font-weight:700;color:var(--plum)}.due.late{color:#9a5a2e}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lgrid .btn{min-height:56px;font-size:16px}.btn.on{background:var(--sage);color:#fff}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 4px 18px #0003;max-width:92vw}.toast button{background:none;border:0;color:#e2d8f2;font-weight:700;text-decoration:underline;min-height:36px;cursor:pointer}
+.tline .mini{padding:0 4px}
+.card>.item:first-child{border-top:0;padding-top:0}
+.hidden-list{font-size:14px;color:var(--soft);padding:6px 0}
+.foot{font-size:13px;color:var(--soft);text-align:center;margin-top:18px}
+@media(max-width:380px){.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="brand" data-go="home">פיצקית</button>
+    <button class="callbtn" id="openCalls" aria-label="אנשי קשר חשובים"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>
+  </div>
+
+  <section class="view on" id="v-home">
+    <div class="card hero">
+      <h1 id="hTitle">שבוע</h1>
+      <p id="hSub">תאריך משוער: 15 בינואר 2027</p>
+      <div class="prow"><b>כמה כבר הכנתם</b><span id="pAll">0%</span><div class="bar"><i id="bAll"></i></div></div>
+    </div>
+    <div class="card">
+      <h2>מה על הפרק</h2>
+      <ul class="week" id="weekList"></ul>
+      <button class="linkbtn" data-go="tasks">כל המשימות ←</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <details class="grp" data-g="home.bk" style="margin-top:14px"><summary><h3>גיבוי ושחזור</h3></summary><div class="items"><p class="small" style="margin-top:0">הכול נשמר כרגע רק בטלפון הזה. גיבוי מדי פעם שומר עליכם אם מחליפים טלפון או מנקים את הדפדפן.</p><button class="btn ghost" id="bkMake">יצירת גיבוי</button><textarea id="bkText" style="margin-top:8px;min-height:70px;font-size:12px" placeholder="כאן יופיע הגיבוי, או מדביקים גיבוי כדי לשחזר"></textarea><button class="mini" id="bkLoad">שחזור מהטקסט שבתיבה</button><p class="small" id="bkMsg"></p></div></details>
+    <p class="foot">הסימונים נשמרים כרגע בטלפון הזה בלבד. הסנכרון בין שניכם יגיע בשלב הבא.</p>
+  </section>
+
+  <section class="view" id="v-tasks">
+    <button class="back" data-go="home">→ חזרה</button>
+    <h1>כל המשימות</h1>
+    <p class="intro">מסודר לפי דד ליין, הקרוב ביותר למעלה. מה שלא מתאים לכם, מסתירים.</p>
+<div id="taskGroups"></div>
+    <details class="grp" data-g="t.add"><summary><h3>+ משימה חדשה</h3></summary><div class="items"><form id="taskAdd"><div class="field"><input type="text" placeholder="מה צריך לעשות" aria-label="משימה"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="field" style="margin:0"><label for="tDue">דד ליין</label><input type="date" id="tDue"></div><div class="field" style="margin:0"><label for="tWho">מי</label><select id="tWho"><option>שניכם</option><option>אלעד</option><option>מעין</option></select></div></div><button class="btn" style="margin-top:10px;width:100%">הוספה</button></form></div></details>
+  </section>
+
+  <section class="view" id="v-bag"><button class="back" data-go="home">→ חזרה</button><h1>התיק לבית החולים</h1>
+    <p class="intro">מה שחוזר בהמלצות של בתי חולים, מיילדות והורים שכבר עברו את זה. לא צריך לסחוב את כל הבית.</p>
+    <div class="tip"><h3>מתי לארוז</h3><p>בסביבות שבוע 36, כלומר באמצע דצמבר. כדאי שאלעד יידע איפה כל דבר בתיק, כי לרוב הוא זה ששולף.</p></div>
+    <div class="tip"><h3>מה בית החולים כבר נותן</h3><p>בוולפסון, למשל, מקבלים במחלקה מגבות, כותונות ופדים להחלפה כל יום, אז לא צריך לארוז מהם הרבה.</p></div>
+    <div id="L-bag"></div><div data-src="bag"></div></section>
+
+  <section class="view" id="v-shop"><button class="back" data-go="home">→ חזרה</button><h1>רשימת קניות</h1>
+    <p class="intro">רק מה שחוזר ברוב הרשימות של הורים ומדריכים. לכל פריט סטטוס ומחיר, והסכום מתעדכן לבד.</p>
+    <div class="card"><div class="prow" style="margin:0"><b>שולם עד עכשיו</b><span id="shopSum">0 ₪</span></div></div>
+    <div id="L-shop"></div>
+    <div class="tip"><h3>אפשר לחכות עם זה</h3><p>לול, טיולון, כיסא אוכל, מוניטור וצעצועים. מקנים אותם כשמבינים שבאמת צריך.</p></div>
+    <div data-src="shop"></div></section>
+
+  <section class="view" id="v-prep"><button class="back" data-go="home">→ חזרה</button><h1>הכנה ללידה</h1>
+    <p class="intro">מה שמקל על הגוף בשבועות האחרונים. ליד כל דבר כתוב כמה המחקר תומך בו. על כל מה שנכנס לגוף, מתייעצים קודם עם מיה או עם הרופאה.</p>
+    <div id="L-prep"></div><div data-src="prep"></div></section>
+
+  <section class="view" id="v-hosp"><button class="back" data-go="home">→ חזרה</button><h1>מתי יוצאים לבית החולים</h1>
+    <p class="intro">בלידה ראשונה הצירים בדרך כלל מתחילים לאט, ויש זמן. אלה הסימנים לפי משרד הבריאות, מכבי ובתי החולים.</p>
+    <div class="card"><h2>ניווט לבית החולים</h2><div id="navBtns" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div></div>
+    <div class="card" id="signs"></div>
+    <div class="card timer"><h2>שעון צירים</h2><p class="small">לוחצים בתחילת ציר ובסופו. השעון מחשב לבד את הקצב.</p>
+      <div class="big" id="tClock">00:00</div><button class="btn" id="tBtn" style="min-width:60%;min-height:56px;font-size:18px">התחיל ציר</button>
+      <div id="tAlert"></div><p id="tStat" class="small" style="margin-top:12px"></p><div id="tList" style="text-align:start"></div>
+      <div style="display:flex;gap:14px;justify-content:center;margin-top:6px"><button class="mini" id="tShare">שליחה בוואטסאפ</button><button class="mini" id="tClear">ניקוי</button></div></div>
+    <div class="card timer" id="kick"></div>
+    <h2 style="margin:18px 4px 8px">שאלות לסיור בבית החולים</h2>
+    <p class="intro" style="margin-top:0">שבע שאלות שהורים ממליצים לשאול, עם מקום לתשובות מכל סיור.</p>
+    <div id="tour"></div><div data-src="hosp"></div></section>
+
+  <section class="view" id="v-med"><button class="back" data-go="home">→ חזרה</button><h1>כרטיס רפואי ללידה</h1>
+    <p class="intro">מה ששואלים בקבלה לחדר הלידה, במקום אחד. כשהאחות שואלת, פותחים ומראים. מספרי זהות לא שומרים כאן, ממילא מביאים את התעודות.</p>
+    <div class="card" id="medForm"></div>
+    <h2 style="margin:18px 4px 8px">תורים ובדיקות</h2>
+    <div class="card"><form class="add" id="apptAdd"><input type="text" placeholder="בדיקה או תור" aria-label="תור"><input type="date" aria-label="תאריך"><button class="btn">הוספה</button></form><div id="appts"></div></div>
+    <div data-src="med"></div></section>
+
+  <section class="view" id="v-after"><button class="back" data-go="home">→ חזרה</button><h1>סידורים אחרי הלידה</h1>
+    <p class="intro">רוב הדברים קורים לבד. אלה הדברים שכן צריך לעשות, לפי הסדר.</p>
+    <div class="card"><h3>פיצקית נולדה?</h3><p class="small">מזינים תאריך, ותאריכי המשימות שאחרי הלידה מתעדכנים לפיו.</p><div class="add"><input type="date" id="bDate" aria-label="תאריך לידה"><button class="btn ghost" id="bSave">שמירה</button></div></div>
+    <div id="L-after"></div><div data-src="after"></div></section>
+
+  <section class="view" id="v-mind"><button class="back" data-go="home">→ חזרה</button><h1>גוף ורגש</h1>
+    <p class="intro">מה נורמלי בשבועות הראשונים, מה עוזר, ומתי פונים. נכתב לפי משרד הבריאות, מכבי וה-NHS.</p>
+    <div id="L-mind"></div><div data-src="mind"></div></section>
+
+  <section class="view" id="v-money"><button class="back" data-go="home">→ חזרה</button><h1>מחשבון כלכלי</h1>
+    <div class="card hero" id="mOut"></div>
+    <div class="card" id="mForm"></div>
+    <details class="grp"><summary><span>חודש אחרי חודש</span></summary><div class="items" style="overflow-x:auto"><table id="mTable"></table></div></details>
+    <div class="tip"><h3>כדאי לדעת</h3><p>דמי הלידה מגיעים בתשלום אחד, אז בחודש הראשון יש עודף ובחודשים שאחריו חוסר.</p><p>אחרי התקופה בתשלום אגד מפסיקה להפריש לפנסיה. ההפקדה העצמית של מעין כבר בחישוב.</p><p>החישוב נגמר ביום החזרה לעבודה. מעון או משפחתון יתחילו אחריו, ולא נכנסו לכאן.</p><p>ליתר ביטחון, החישוב מתחיל בינואר בלי משכורת של מעין.</p><p>הסכומים של ביטוח לאומי הם של 2026 ומתעדכנים בינואר 2027.</p></div>
+    <div data-src="money"></div></section>
+
+  <section class="view" id="v-dad"><button class="back" data-go="home">→ חזרה</button><h1>הפינה של אלעד</h1>
+    <p class="intro">איך לתמוך במעין, ואיך לשמור גם על עצמך.</p>
+    <div id="L-dad"></div><div data-src="dad"></div></section>
+
+  <section class="view" id="v-log"><button class="back" data-go="home">→ חזרה</button><h1>יומן פיצקית</h1>
+    <p class="intro">לחיצה אחת רושמת את השעה. שימושי בשיחה עם טיפת חלב ועם רופא הילדים.</p>
+    <div class="card"><div id="logLast" style="margin-bottom:12px"></div>
+      <div class="lgrid"><button class="btn" data-log="R">הנקה ימין</button><button class="btn" data-log="L">הנקה שמאל</button>
+      <button class="btn ghost" data-log="wet">חיתול רטוב</button><button class="btn ghost" data-log="dirty">חיתול מלוכלך</button>
+      <button class="btn ghost" data-log="sleep" id="sleepBtn">נרדמה</button><button class="btn ghost" data-log="vitd" id="vitBtn">ויטמין D</button></div>
+      <div class="add" style="margin-top:8px"><input type="number" inputmode="numeric" min="0" id="mlIn" placeholder="כמה מ״ל" aria-label="כמות בבקבוק" style="flex:1"><button class="btn ghost" data-log="B">בקבוק</button></div>
+      <details class="grp" style="box-shadow:none;margin:10px 0 0"><summary><span class="small">שכחתם לרשום? בוחרים שעה ואז לוחצים</span></summary><div class="items"><input type="time" id="logTime" aria-label="שעה"></div></details></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>היום</h3><button class="mini" id="logShare">שליחה בוואטסאפ</button></div><div id="logToday"></div></div>
+    <details class="grp" data-g="log.w"><summary><h3>משקל</h3></summary><div class="items"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" step="0.01" inputmode="decimal" id="kgIn" placeholder="ק״ג, למשל 3.45"><input type="date" id="kgDate" aria-label="תאריך שקילה"><button class="btn ghost" data-log="weight" style="grid-column:1/-1">הוספת שקילה</button></div><div id="wList"></div></div></details>
+    <details class="grp" data-g="log.l"><summary><h3>רישומים אחרונים</h3></summary><div class="items" id="logList"></div></details>
+    <div data-src="log"></div></section>
+  <section class="view" id="v-time"><button class="back" data-go="home">→ חזרה</button><h1>ציר הזמן שלנו</h1>
+    <p class="intro">כמה מילים ותמונה כשבא לכם. אפשר גם להוסיף רגעים מהעבר עם התאריך שלהם.</p>
+    <div class="card"><div class="field"><label for="jDate">תאריך</label><input type="date" id="jDate"></div><div class="field"><label for="jText">מה קרה</label><textarea id="jText" placeholder="היום פיצקית בעטה חזק"></textarea></div><div class="field"><label for="jImg">תמונה, לא חובה</label><input type="file" id="jImg" accept="image/*"></div><button class="btn" id="jAdd">הוספה לציר</button><p class="small" id="jMsg"></p></div>
+    <div class="card" id="journal"></div></section>
+</div>
+
+<div class="sheet" id="calls" role="dialog" aria-label="אנשי קשר"><div class="pane">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>אנשי קשר חשובים</h2><button class="mini" id="closeCalls">סגירה</button></div>
+  <div id="callList"></div>
+  <h3 style="margin-top:14px">איש קשר חדש</h3>
+  <form class="add" id="callAdd"><input type="text" placeholder="שם" aria-label="שם"><input type="tel" placeholder="טלפון" aria-label="טלפון" style="flex:1 1 140px;width:auto"><button class="btn">הוספה</button></form>
+  <p class="small">אם לחיצה על החיוג לא עובדת בטלפון שלכם, המספר כתוב ליד השם.</p>
+</div></div>
+
+<script>
+{
+const KEY='pitzkit-v2';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+for(const k of ['done','hide','extra','status','price','med','money','tour'])S[k]=S[k]||{};
+for(const k of ['tasks','appts','ctx','journal','calls'])S[k]=S[k]||[];
+if(!S.reset1){for(const k of ['done','hide','extra','status','price'])S[k]={};S.tasks=[];S.ctx=[];S.open=null;S.reset1=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S.blog=S.blog||[];
+let saveErr=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveErr=false}catch(e){saveErr=true}};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const DAY=864e5,LMP=new Date(2026,3,10),EDD=new Date(2027,0,15);
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=d=>d.getDate()+'.'+(d.getMonth()+1);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const birth=()=>S.birth?pd(S.birth):EDD;
+const nis=n=>Math.round(n).toLocaleString('he-IL')+' ₪';
+const E=(c,t)=>`<span class="ev ${c}">${t}</span>`;
+
+/* ---------- רשימות ---------- */
+const LISTS={
+bag:[
+ {id:'docs',t:'מסמכים',items:[
+  ['תעודות זהות של שניכם','בלעדיהן לא רושמים את פיצקית במחלקה, ומעין צריכה להיות נוכחת ברישום'],
+  ['תיק מעקב ההריון ותוצאות הבדיקות','כולל סוג דם ובדיקות אחרונות'],
+  ['תוכנית לידה, אם כתבתם','דף אחד מספיק'],
+  ['רשימת טלפונים חשובים על נייר','למקרה שהסוללה נגמרת']]},
+ {id:'labor',t:'לחדר הלידה, למעין',items:[
+  ['גומיות שיער',''],['גרביים חמות','בחדר הלידה בדרך כלל קר'],['כפכפים או נעלי בית','גם למקלחת'],
+  ['חלוק קל','לטיולים במסדרון בזמן הצירים'],['שפתון נגד יובש',''],
+  ['טלפון ומטען עם כבל ארוך','השקע לרוב רחוק מהמיטה'],['משקפיים או עדשות','אם צריך'],['תרופות קבועות','אם יש'],
+  ['נשנושים ושתייה','האוכל מגיע בשעות קבועות, הרעב לא'],['קשיות מתכופפות','קשה לשבת ולשתות בזמן צירים'],['בלונים',''],['שמן שקדים','לעיסוי']]},
+ {id:'ward',t:'למחלקת היולדות',items:[
+  ['תחתונים סופגים חד פעמיים','אמהות רבות קוראות להם המצאת המאה'],
+  ['חולצה או פיג׳מה עם פתח קדמי','נוח להנקה'],['2 עד 3 חזיות הנקה ורפידות הנקה',''],
+  ['כלי רחצה קטנים ומברשת שיניים',''],['שקית לכביסה',''],
+  ['בגדים ליציאה, רצוי בגדי הריון','הבטן לא נעלמת מיד, וזה בסדר גמור']]},
+ {id:'baby',t:'לפיצקית',items:[
+  ['בגד גוף, אוברול וכובע ליציאה','בשקית סגורה בראש התיק'],['שמיכה דקה לדרך הביתה',''],['כיסא בטיחות מותקן ברכב','בלעדיו לא יוצאים מבית החולים'],['6 עד 8 חיתולים ניובורן','לפי NCT. כדאי לשאול בסיור אם המחלקה מספקת']]},
+ {id:'dad',t:'לאלעד',items:[['בגדים להחלפה וכלי רחצה','אפשר שתישארו כמה ימים'],['נשנושים',''],['סוללה ניידת','']]}],
+shop:[
+ {id:'car',t:'עגלה וכיסא בטיחות',open:1,items:[['כיסא בטיחות ראשי','הכיוון: Joie i-Pivot 360, לנסות ברכב לפני קנייה'],['עגלה','ספורט ליין פולד, עם סל השכיבה המתקפל']]},
+ {id:'sleep',t:'שינה',items:[['עריסה','יש',2],['מזרן חדש לעריסה','גוף שינה בטוחה בבריטניה ממליץ על מזרן חדש לכל תינוק'],['2 עד 3 סדינים מותאמים','הוזמנו משיין',1],['שק שינה או שמיכה דקה','במיטה רק סדין ושמיכה, בלי כריות, בובות ומגני ראש'],['מגן מזרן עמיד למים','']]},
+ {id:'clothes',t:'בגדים, מידות ניובורן ו-0 עד 3',items:[['6 עד 8 בגדי גוף מעטפת','נוח יותר להלביש מבגד שנכנס דרך הראש'],['6 עד 8 רגליות',''],['2 עד 3 אוברולים חמים','לידה בחורף'],['3 עד 4 זוגות גרביים',''],['כובע כותנה','']]},
+ {id:'diaper',t:'החתלה',items:[['חיתולים ניובורן ומידה 1','2 עד 3 חבילות להתחלה, עוברים מידה מהר'],['מגבונים בלי אלכוהול',''],['משחת החתלה',''],['חיתולי טטרה','לכל מטרה'],['שידת החתלה','יש',2]]},
+ {id:'bath',t:'רחצה וטיפול',items:[['אמבטיה',''],['2 מגבות רכות',''],['סבון ושמפו עדינים','בלי בישום'],['מדחום דיגיטלי',''],['מספריים או פצירה לציפורניים','']]},
+ {id:'feed',t:'האכלה והנקה',items:[['2 עד 3 חזיות הנקה ורפידות',''],['משחה לפטמות','נחמד שיהיה'],['כרית הנקה',''],['2 בקבוקים ופטמות','לגיבוי, גם כשמניקים'],['קופסה קטנה של תמ״ל לגיבוי','לפי ההחלטה שלכם']]},
+ {id:'mom',t:'למעין אחרי הלידה',items:[['תחתונים חד פעמיים','מלאי לבית'],['פדים גדולים','בבית החולים נותנים, בבית צריך']]}],
+prep:[
+ {id:'p1',t:'עיסוי פרינאום',ev:['g','ביסוס טוב'],items:[['להתחיל משבוע 34, כלומר כבר עכשיו','שלוש עד ארבע פעמים בשבוע, 3 עד 5 דקות. גם פעם או פעמיים בשבוע עשוי לעזור'],['שמן בלי בישום','זית, שקדים מתוק או חמניות. לא שמן תינוקות ולא וזלין'],['לצפות בסרטון ההדרכה','זה שבית החולים בקיימברידג׳ ממליץ עליו, קישור במקורות למטה']],text:'כמה מחקרים מצאו שעיסוי מהשבוע ה-34 מוריד את הסיכוי לחתך ולקרעים שצריכים תפרים, במיוחד בלידה ראשונה. לא מעסים כשיש דלקת בנרתיק, ואם כואב עוצרים.'},
+ {id:'p2',t:'תרגילי רצפת אגן',ev:['g','ביסוס טוב'],items:[['לתרגל כל יום','אפשר בישיבה, תוך נשימה רגילה'],['לצפות בסרטון של ה-NHS','קישור במקורות']],text:'לפי ה-NHS כל אישה בהריון צריכה לתרגל אותם. הם עוזרים למנוע דליפת שתן אחרי הלידה, ותרגול בהריון עוזר גם לדעת לשחרר את השרירים בלידה.'},
+ {id:'p3',t:'תנועה וכדור פיזיו',ev:['g','מומלץ'],items:[['כדור פיזיו בבית','ישיבה ותנועות אגן עגולות'],['הליכה קלה כל יום','']],text:'בשלב הראשון של הלידה תנועה ותנוחה זקופה עוזרות, וכוח הכובד עוזר ללידה להתקדם. כדור פיזיו נוח גם עכשיו לגב ולאגן.'},
+ {id:'p4',t:'תמרים',ev:['m','ביסוס בינוני'],items:[['לשאול את מיה או את הרופאה לפני שמתחילים','במיוחד אם יש סוכרת הריונית, כי בתמרים יש הרבה סוכר'],['רוב המחקרים: 3 עד 10 תמרים ביום בשבועות האחרונים','']],text:'מטא-אנליזה של 48 מחקרים מצאה שאכילת תמרים בסוף ההריון קיצרה את הלידה, הפחיתה את הצורך בזירוז והעלתה את הפתיחה בהגעה. רוב המחקרים קטנים, אז זה כיוון מבטיח ולא הוכחה.'},
+ {id:'p5',t:'תה עלי פטל',ev:['w','ביסוס חלש'],items:[['לשאול את מיה לפני שמתחילים','']],text:'פופולרי מאוד, אבל מחקרים בבני אדם לא מצאו לא נזק ולא תועלת ברורה, ולגוף הבריטי שבודק בטיחות מזון אין עבורו ערכי בטיחות מומלצים.'},
+ {id:'p6',t:'סרטונים וקורסים',ev:['m','מקורות רשמיים'],items:[['קורס ההכנה עם מיה','✓ עשיתם',3],['סרטוני דולות במידרג על נשימות וצירים','תוכן של דולות, לא של בית חולים'],['מכבי: תוכן מפגשי קורס ההכנה ללידה','סיכומים כתובים, בחינם באתר']],text:'עדיף ללמוד ממקורות של בתי חולים, מכבי וה-NHS, ולא ממשפיעניות.'}],
+after:[
+ {id:'a1',t:'בבית החולים',items:[['לחתום שניכם על הודעת הלידה','ככה פיצקית נרשמת במרשם האוכלוסין'],['לרשום שם, אם כבר בחרתם','אפשר גם אחר כך, באינטרנט ובחינם'],['להדרכה לפני השחרור','אמבטיה, האכלה, טבור, צהבת ונסיעה בסלקל']]},
+ {id:'a2',t:'בשבוע הראשון',items:[['רישום שם, אם לא נרשם בבית החולים','באתר רשות האוכלוסין. תעודת הלידה והספחים מגיעים בדואר'],['רישום פיצקית למכבי','באפליקציה, ב-3555*, בסניף מכבי, בסניף דואר או בביקור הראשון אצל רופא הילדים'],['לצרף אותה למכבי שלי או זהב','בתוך 6 חודשים מהלידה ועם תשלום מיום הלידה, ואז היא מקבלת את הוותק שלכם'],['לצרף אותה למכבי סיעודי','בתוך 12 חודשים מהלידה: בלי תשלום ובלי חיתום'],['רופא או רופאת ילדים','בתוך 48 עד 72 שעות מהשחרור'],['ויטמין D כל יום','400 יחב״ל ביום, מהלידה ועד גיל שנה, לפי משרד הבריאות. אפשר לסמן ביומן פיצקית']]},
+ {id:'a3',t:'בשבועיים הראשונים',items:[['טיפת חלב ביפו','עד שבועיים מהלידה, לשקילה ראשונה'],['לוודא שמענק הלידה נכנס','2,103 ₪ ב-2026, מתעדכן בינואר'],['לוודא שדמי הלידה בדרך','באגד המעסיק שולח טופס 100, ובדרך כלל אין צורך להגיש תביעה']]},
+ {id:'a4',t:'בחודשים הראשונים',items:[['ביקורת אצל רופאת הנשים','בערך 6 שבועות אחרי הלידה'],['לעדכן טופס 101 במקום העבודה','בשנת הלידה כל הורה מקבל 2.5 נקודות זיכוי'],['להחליט מתי מעין חוזרת לעבודה','ולעדכן את אגד מראש'],['ברזל מגיל 4 חודשים','לפי משרד הבריאות, עד גיל שנה וחצי. המינון לפי טיפת חלב']]}],
+mind:[
+ {id:'m1',info:1,t:'הימים הראשונים: דכדוך',open:1,items:[],text:'לפי מכבי, 50% עד 80% מהיולדות חוות מצוקה רגשית כלשהי אחרי הלידה. הדכדוך מופיע לרוב ביום השלישי או הרביעי, ודועך עד היום העשירי בלי טיפול, רק עם תמיכה. בכי, עצב ועצבנות בימים האלה הם נורמליים.'},
+ {id:'m2',info:1,t:'מתי זה יותר מדכדוך',items:[['אם הרגשות נמשכים יותר משבועיים, או מתחילים מאוחר יותר','זה הזמן לדבר עם טיפת חלב, עם רופאת המשפחה או עם מכבי'],['בטיפת חלב ממלאים שאלון קצר (שאלון אדינבורו)','זה שגרה, לא אבחנה'],['תמיכה נפשית במכבי','דרך 3555*, כולל עובדים סוציאליים']],text:'דיכאון אחרי לידה פוגע ביותר מאחת מכל עשר נשים בשנה שאחרי הלידה. הוא שכיח, הוא לא אשמה של אף אחד, ובדרך כלל משתפר עם טיפול.'},
+ {id:'m3',info:1,t:'הגוף אחרי הלידה',items:[['דימום הוא נורמלי במשך 6 עד 8 שבועות','הוא נחלש בהדרגה'],['לפנות לרופאה או למוקד: חום מעל 38, ריח לא רגיל, כאב בטן שמתגבר',''],['להתקשר מיד ל-101: דימום פתאומי וחזק, סחרחורת או עילפון, כאב בחזה או קוצר נשימה, כאב ונפיחות בשוק','']]},
+ {id:'m4',info:1,t:'מה עוזר',items:[['לבקש עזרה מעשית: קניות, כביסה, אוכל','באלון שבות זה כבר מסודר'],['הליכה קצרה כל יום','כשמרגישים מוכנים'],['תרגילי רצפת אגן עדינים','עוזרים לכאב ולנפיחות בימים הראשונים'],['לישון כשפיצקית ישנה','']]},
+ {id:'m5',info:1,t:'לפני הלידה: פחד מהלידה',items:[['לדבר על זה עם מיה','היא מכירה את מעין, וזה יתרון גדול'],['בוולפסון יש פגישה אישית עם מיילדת','לפי בית החולים, בדיוק בשביל חששות ושאלות']],text:'פחד לפני לידה ראשונה הוא טבעי. ככל שיודעים מה הולך לקרות, הוא בדרך כלל קטן.'}],
+dad:[
+ {id:'d1',t:'בזמן הלידה',items:[['להכיר את התיק ולדעת איפה כל דבר','לרוב אתה זה ששולף'],['לתזמן צירים עם השעון באפליקציה',''],['לדבר בשם מעין מול הצוות כשהיא לא יכולה','מה היא רוצה, מה מפחיד אותה'],['לדאוג לשתייה, לנשנושים ולמטענים','']]},
+ {id:'d2',t:'בשבועות הראשונים',items:[['להחליף חיתולים, לרחוץ, להרדים','גם כשמעין מניקה יש המון מה לעשות'],['לסנן ביקורים ושיחות','ששניכם תנוחו'],['לבנות קשר עם פיצקית','מגע עור לעור, לשאת אותה, לדבר אליה']],text:'לפעמים אבות מרגישים בהתחלה כמו ההורה המשני, אבל לאבא יש תפקיד חשוב מהיום הראשון.'},
+ {id:'d3',info:1,t:'לשמור גם על עצמך',items:[['עד 1 מכל 10 אבות חווים דיכאון אחרי לידה','הסיכון עולה כשגם בת הזוג מתמודדת'],['לפנות ל-3555* בשביל תמיכה נפשית במכבי','גם לגברים'],['לישון, לזוז, לאכול','נשמע בסיסי, אבל זה הדבר הראשון שנעלם']]},
+ {id:'d4',t:'עבודה ומילואים',items:[['עד 5 ימי היעדרות אחרי יום הלידה','בלי הסכמת המעסיק. 3 הראשונים מימי החופשה, 2 מימי המחלה. יום הלידה עצמו נחשב יום מחלה'],['צו המילואים של סוף פברואר','לבדוק מול היחידה מה האפשרויות אחרי לידה'],['אפשר גם שבוע חופשת לידה ביחד עם מעין','עם דמי לידה, לפי תנאי הזכאות של ביטוח לאומי']]}]};
+
+const SRC={
+bag:[['חוברת היולדת של וולפסון, משרד הבריאות','https://www.gov.il/BlobFolder/guide/medical-departments-units/he/maternity-v6-digital-1.pdf'],['NHS, רשימת תיק ללידה','https://www.nhs.uk/pregnancy/labour-and-birth/preparing-for-the-birth/pack-your-bag-for-labour/'],['NCT, ארגון ההורים הבריטי','https://www.nct.org.uk/information/labour-birth/planning-birth/hospital-bag-checklist-what-do-i-need'],['Countess of Chester, רשימת תיק','https://www.coch.nhs.uk/all-services/maternity-services/your-labour-birth/preparing-your-hospital-bag.aspx'],['מידרג, תיק בלי הגזמות','https://www.midrag.co.il/Content/Tip/21424'],['mako, מה באמת צריך בתיק','https://www.mako.co.il/ninemonth-birth/shopping/Article-12c0869e1614131006.htm'],['אמהות מספרות מה השתמשו בו בפועל','https://artfulparent.com/?p=472889']],
+shop:[['ליאממוס, רשימה לפי בטרם','https://www.liamemos.com/tools/reshimat-tziyud-letinok'],['Babyz, מה באמת צריך','https://babyz.co.il/newborn-checklist-essentials/'],['Lullaby Trust, מזרן משומש','https://lullabytrust.org.uk/baby-safety/baby-product-information/second-hand-baby-products/'],['משרד הבריאות, שינה בטוחה (דרך כיפה)','https://www.kipa.co.il/הורים-וילדים/1172358-0/?amp=1'],['מכון התקנים, מיטות ומזרנים','https://www.sii.org.il/he/crib/'],['Babylist, סקר 6,700 הורים 2026','https://babylist.com/hello-baby/babylist-survey-results-2026'],['ביזפורטל, עלות השנה הראשונה','https://www.bizportal.co.il/financialconsumerism/news/article/20040953']],
+prep:[['NHS Cambridge, עיסוי פרינאום','https://www.cuh.nhs.uk/patient-information/antenatal-perineal-massage-explained/'],['סרטון עיסוי פרינאום (מומלץ ע״י NHS Cambridge)','https://www.youtube.com/watch?v=GjCVXI1upwU'],['NHS, פעילות ורצפת אגן בהריון כולל סרטון','https://www.nhs.uk/conditions/pregnancy-and-baby/pregnancy-exercise/'],['NHS East Lancashire, Fit for Birth','https://elht.nhs.uk/services/physiotherapy-pelvic-obstetric-and-gynaecological/physiotherapy-pelvic-obstetric-and-gynaecological-7'],['מטא-אנליזה על תמרים, 2024','https://pmc.ncbi.nlm.nih.gov/articles/PMC10759543'],['סקירה שיטתית על תה פטל, 2021','https://pmc.ncbi.nlm.nih.gov/articles/PMC7871383'],['הוועדה הבריטית לרעילות, תה פטל','https://www.gov.uk/government/publications/raspberry-leaf-tea/statement-on-the-potential-health-effects-of-raspberry-leaf-tea-in-the-maternal-diet'],['סרטוני דולות במידרג','https://www.midrag.co.il/Index/Video/16935'],['מכבי, תוכן קורס ההכנה ללידה','https://www.maccabi4u.co.il/maccabi_circles/health-workshop/birth_prenatal_course/']],
+hosp:[['משרד הבריאות, שלבי הלידה','https://me.health.gov.il/parenting/family-planning/birth/stages-of-labor/'],['שיבא, מתי להגיע לחדר לידה','https://maternity.sheba.co.il/%D7%9E%D7%AA%D7%99_%D7%9C%D7%A4%D7%A0%D7%95%D7%AA_%D7%9C%D7%97%D7%93%D7%A8_%D7%9C%D7%99%D7%93%D7%94'],['מכבי, לידה','https://www.maccabi4u.co.il/healthguide/medicalconditions/%D7%9C%D7%99%D7%93%D7%94/'],['מכבי, ספירת תנועות עובר','https://www.maccabi4u.co.il/healthguide/emergencies/emergency_situations/pregnancy_emergencies/embryo_movements/'],['מכבי, מקרים שדורשים התייעצות דחופה','https://www.maccabi4u.co.il/maccabi_circles/pregnancy-and-birth/pregnancy_birth/complications-and-risks/emergencies/'],['כללית, מתי לצאת לחדר לידה','https://www.clalit.co.il/he/pregnancy_and_birth/pregnacy/Pages/time_to_give_birth.aspx'],['mako, השוואת בתי יולדות (2011)','https://www.mako.co.il/ninemonth-birth/hospitals/Article-b3c95e874df8e21006.htm']],
+med:[['מכבי, בדיקת GBS בהריון','https://www.maccabi4u.co.il/maccabi_circles/pregnancy-and-birth/pregnancy_birth/tests/gbs/'],['מכבי, זכאות לחיסון אנטי D','https://www.maccabi4u.co.il/eligibilites/2531/'],['מכבי, מצבי חירום בהריון ודימום','https://www.maccabi4u.co.il/healthguide/emergencies/emergency_situations/pregnancy_emergencies/'],['דפי זהב, רשימת ציוד לחדר לידה (2013)','https://www.d.co.il/Article4680/']],
+after:[['רשות האוכלוסין, רישום שם הנולד','https://www.gov.il/he/service/naming_baby'],['כל זכות, הודעת לידה','https://www.kolzchut.org.il/he/רישום_הודעת_לידה_של_תינוק_שנולד_בארץ'],['מכבי, רישום תינוק חדש','https://www.maccabi4u.co.il/contact-us/join_maccabi/new_baby/'],['ביטוח לאומי, הגשת תביעה לדמי לידה','https://www.btl.gov.il/benefits/maternity/Childbirth_Allowance/Pages/%d7%90%d7%95%d7%a4%d7%9f%20%d7%94%d7%92%d7%a9%d7%aa%20%d7%94%d7%aa%d7%91%d7%99%d7%a2%d7%94.aspx'],['ביטוח לאומי, סכום מענק הלידה','https://www.btl.gov.il/benefits/maternity/maanakleda/Pages/ShiurMaanakLeda.aspx'],['חוברת היולדת של וולפסון','https://www.gov.il/BlobFolder/guide/medical-departments-units/he/maternity-v6-digital-1.pdf'],['NHS, ביקורת אחרי לידה','https://www.northerntrust.hscni.net/?p=2435'],['משרד הבריאות, תזונת התינוק בשנה הראשונה (ויטמין D וברזל)','https://www.pediatrics.org.il/images/nutrition-guide-infants-2021.pdf'],['ביטוח לאומי, חיסכון לכל ילד','https://www.btl.gov.il/benefits/children/hisaholayeled/pages/default.aspx']],
+mind:[['מכבי, דיכאון בהריון ואחרי לידה','https://www.maccabi4u.co.il/healthguide/medicalconditions/postpartumpostnataldepression/'],['NHS Wales, דיכאון אחרי לידה','https://111.wales.nhs.uk/encyclopaedia/p/article/postnataldepression/'],['NHS, הימים הראשונים אחרי הלידה','https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/early-days/'],['NHS Cambridge, סימנים אחרי לידה','https://www.cuh.nhs.uk/rosie-hospital/maternity/after-birth/signs-and-symptoms-and-who-to-call/'],['NHS, מה עוזר','https://www.nhs.uk/mental-health/conditions/post-natal-depression'],['NCT, רצפת אגן אחרי לידה','https://nct.org.uk/pregnancy/pelvic-floor-exercises-during-and-after-pregnancy'],['משרד הבריאות, איתור דיכאון בטיפת חלב','https://www.pediatrics.org.il/images/TISHULDALAL.pdf']],
+money:[['ביטוח לאומי, סכום דמי הלידה','https://www.btl.gov.il/benefits/maternity/Childbirth_Allowance/Pages/ShiureyLeda.aspx'],['ביטוח לאומי, תקופת הזכאות','https://www.btl.gov.il/benefits/maternity/Childbirth_Allowance/Pages/תקופת הזכאות המרבית.aspx'],['ביטוח לאומי, חוברת ליולדת','https://btl.gov.il/Publications/booklet/hebrew_booklet/Documents/AlonYoledetNagis2025.pdf'],['ביזפורטל, קצבת ילדים 2026','https://www.bizportal.co.il/career/news/article/20035054'],['ביזפורטל, עלות השנה הראשונה וחיתולים','https://www.bizportal.co.il/financialconsumerism/news/article/20040953'],['מעריב, מחירי תמ"ל 2026','https://www.maariv.co.il/economy/israel/article-1277265'],['Pampers, כמה חיתולים ביום','https://www.pampers.com/en-us/baby/diapering/article/how-many-diapers-a-day'],['כל זכות, פנסיה בחופשת לידה','https://www.kolzchut.org.il/he/הפרשות_לביטוח_פנסיוני_ולקרן_השתלמות_בחופשת_לידה'],['ביזפורטל, קרן חירום','https://www.bizportal.co.il/guides/news/article/20041249'],['moneyplan, נקודות זיכוי לילדים 2026','https://moneyplan.co.il/?p=60483'],['ביטוח לאומי, חיסכון לכל ילד','https://www.btl.gov.il/benefits/children/hisaholayeled/pages/default.aspx'],['gov.il, רישום למשפחתון בעל סמל','https://www.gov.il/he/service/nursery-registration']],
+log:[['משרד הבריאות, ויטמין D וברזל לתינוקות','https://www.pediatrics.org.il/images/nutrition-guide-infants-2021.pdf'],['Pampers, כמה חיתולים ביום לפי גיל','https://www.pampers.com/en-us/baby/diapering/article/how-many-diapers-a-day']],
+dad:[['NCT, טיפים לאבות טריים','https://www.nct.org.uk/node/9758'],['NCT, אבא חוזר לעבודה','https://nct.org.uk/parenting/dad%E2%80%99s-view-juggling-life-new-parent'],['NHS South London, דיכאון אצל אבות','https://slam.nhs.uk/postnatal-depression'],['NHS Liverpool, רגשות אחרי לידה','https://www.uhliverpool.nhs.uk/services/service-finder/maternity/postnatal-care/emotional-wellbeing-inc-postnatal-depression'],['כל זכות, היעדרות אחרי לידת בת הזוג','https://www.kolzchut.org.il/he/היעדרות_מעבודה_עקב_לידה_של_בת_הזוג_%28חופשת_אבהות%29']]};
+
+/* ---------- משימות ---------- */
+const TASKS=[
+ ['t1','סיור בוולפסון','2026-12-11','שניכם'],
+ ['t2','להתחיל עיסוי פרינאום','2026-12-04','מעין','מהשבוע ה-34'],
+ ['t3','להנפיק כרטיס בהצדעה לאלעד','2026-12-10','אלעד'],
+ ['t4','בדיקת GBS: לבקש הפניה מהרופאה','2026-12-15','מעין','מכבי ממליצה לבצע בשבועות 35 עד 38'],
+ ['t5','לשמור את הטלפונים של מיה ושל חדר הלידה','2026-12-15','שניכם','בכפתור הטלפון למעלה'],
+ ['t6','לארוז את התיק לבית החולים','2026-12-18','שניכם'],
+ ['t7','להחליט סופית על בית חולים','2026-12-20','שניכם'],
+ ['t8','לנסות את הכיסא ברכב ולקנות','2026-12-20','אלעד'],
+ ['t9','לקנות מזרן חדש לעריסה','2026-12-20','שניכם'],
+ ['t10','להזמין ולאסוף את העגלה','2026-12-25','אלעד'],
+ ['t11','להתקין את הכיסא ברכב','2026-12-25','אלעד','בלעדיו לא יוצאים מבית החולים'],
+ ['t12','להרכיב עריסה ולכבס מצעים ובגדים','2026-12-25','שניכם'],
+ ['t13','לברר באגד: הטבות בחופשת לידה ופנסיה בחל״ת','2026-12-31','מעין'],
+ ['t14','לבחור רופא או רופאת ילדים במכבי','2027-01-08','שניכם'],
+ ['t15','רישום שם, אם לא נרשם בבית החולים',3,'שניכם'],
+ ['t16','לרשום את פיצקית למכבי, מכבי שלי או זהב, וסיעודי',3,'אלעד'],
+ ['t17','ביקור אצל רופא הילדים',4,'שניכם','48 עד 72 שעות מהשחרור'],
+ ['t18','טיפת חלב ביפו',10,'שניכם','עד שבועיים מהלידה'],
+ ['t20','לוודא שמענק ודמי הלידה נכנסו',30,'מעין'],
+ ['t21','ביקורת אצל רופאת הנשים',42,'מעין','בערך 6 שבועות אחרי הלידה'],
+ ['t22','לעדכן טופס 101 באימפרטק: נולדה בת',7,'אלעד','2.5 נקודות זיכוי, בערך 600 ₪ נטו בחודש'],
+ ['t23','לבחור קופה לחיסכון לכל ילד ולהכפיל',30,'שניכם','58 ₪ מהמדינה ועוד 58 ₪ מהקצבה. עד גיל 6 חודשים, אחרת נפתח בלי הכפלה'],
+ ['t24','הרשמה למעון או משפחתון בעל סמל','2027-02-15','שניכם','ב-2026 ההרשמה הייתה 15.2 עד 8.3. לבדוק את מועדי 2027'],
+ ['t25','לסדר הפקדה עצמית לפנסיה לחל״ת',90,'מעין','מול אגד וקרן הפנסיה, לפני שנגמרת התקופה בתשלום'],
+ ['t26','לתכנן את המעבר, החוזה נגמר ביוני','2027-04-01','שניכם'],
+ ['t27','לבדוק העברת נקודת זיכוי של מעין ל-2028','2027-12-01','מעין','טופס 116ד. כדאי אם ההכנסה ב-2027 נמוכה']];
+const taskDate=t=>typeof t[2]==='number'?new Date(birth().getTime()+t[2]*DAY):pd(t[2]);
+const allTasks=()=>[...TASKS.map(t=>({id:t[0],n:t[1],d:taskDate(t),who:t[3],note:t[4]||'',after:typeof t[2]==='number',mine:false})),
+ ...S.tasks.map((t,i)=>({id:'u'+t.k,n:t.n,d:t.d?pd(t.d):null,who:t.who,note:'',after:false,mine:true,i}))];
+
+/* ---------- חישובי התקדמות ---------- */
+function listKeys(name){const out=[];for(const g of LISTS[name]){if(g.info)continue;g.items.forEach((it,i)=>out.push(name+'.'+g.id+'.'+i));(S.extra[name+'.'+g.id]||[]).forEach((x,i)=>out.push(name+'.'+g.id+'.x'+x.k))}return out.filter(k=>!S.hide[k])}
+const isDone=(name,k)=>name==='shop'?(S.status[k]||0)>=2:!!S.done[k];
+function pct(name){const ks=listKeys(name);return ks.length?Math.round(ks.filter(k=>isDone(name,k)).length/ks.length*100):0}
+function taskPct(){const ts=allTasks().filter(t=>!S.hide['task.'+t.id]);return ts.length?Math.round(ts.filter(t=>S.done['task.'+t.id]).length/ts.length*100):0}
+function overall(){const ks=[...listKeys('bag'),...listKeys('shop')];const ts=allTasks().filter(t=>!S.hide['task.'+t.id]);const tot=ks.length+ts.length;if(!tot)return 0;
+ const d=listKeys('bag').filter(k=>S.done[k]).length+listKeys('shop').filter(k=>(S.status[k]||0)>=2).length+ts.filter(t=>S.done['task.'+t.id]).length;return Math.round(d/tot*100)}
+
+/* ---------- רינדור רשימה גנרית ---------- */
+function renderList(name){
+ const box=$('L-'+name);if(!box)return;
+ const hidden=[];
+ box.innerHTML=(name==='shop'||name==='bag'?`<div style="text-align:start;margin:0 4px 8px"><button class="mini" data-share="${name}">${name==='shop'?'לשלוח בוואטסאפ מה עוד לא נקנה':'לשלוח בוואטסאפ מה עוד לא ארוז'}</button></div>`:'')+LISTS[name].map(g=>{
+  const rows=[...g.items.map((it,i)=>({k:name+'.'+g.id+'.'+i,n:it[0],note:it[1],st:it[2]})),...(S.extra[name+'.'+g.id]||[]).map(x=>({k:name+'.'+g.id+'.x'+x.k,n:x.n,note:'',mine:x.k}))];
+  rows.forEach(r=>{if(r.st!==undefined&&S.status[r.k]===undefined)S.status[r.k]=r.st;if(r.st===3&&name!=='shop'&&S.done[r.k]===undefined)S.done[r.k]=true});
+  const vis=rows.filter(r=>{if(S.hide[r.k]){hidden.push(r);return false}return true});
+  const dn=vis.filter(r=>isDone(name,r.k)).length;
+  const head=`<summary><h3>${esc(g.t)}${g.ev?E(g.ev[0],g.ev[1]):''}</h3>${vis.length?`<span class="small">${dn} מתוך ${vis.length}</span><div class="bar"><i style="width:${dn/vis.length*100}%"></i></div>`:''}</summary>`;
+  if(g.info){const open=S.open===name+'.'+g.id||g.open;return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}><summary><h3>${esc(g.t)}</h3></summary><div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${rows.map(r=>`<div class="info"><b>${esc(r.n)}</b>${r.note?`<span class="note">${esc(r.note)}</span>`:''}</div>`).join('')}</div></details>`}
+  const body=vis.map(r=>name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note?`<span class="note">${esc(r.note)}</span>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
+  const open=S.open===name+'.'+g.id||g.open;
+  return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}>${head}<div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${body}<form class="add" data-add="${name}.${g.id}"><input type="text" placeholder="להוסיף משלכם" aria-label="פריט חדש"><button class="btn ghost">הוספה</button></form></div></details>`}).join('')
+  +(hidden.length?`<details class="grp"><summary><h3>הוסתרו (${hidden.length})</h3></summary><div class="items">${hidden.map(r=>`<div class="hidden-list">${esc(r.n)} <button class="mini" data-unhide="${r.k}">החזרה</button></div>`).join('')}</div></details>`:'');
+}
+const STN=['לא נקנה','הוזמן','הגיע','הותקן'];
+function shopRow(r){const s=S.status[r.k]||0;return `<div class="item${s>=2?' done':''}" style="grid-template-columns:minmax(0,1fr)"><div><span class="nm"><b>${esc(r.n)}</b></span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}
+ <div class="stat">${STN.map((t,i)=>(i===3&&!/כיסא|עגלה/.test(r.n))?'':`<button class="${s===i?'on':''}" data-st="${r.k}" data-v="${i}">${t}</button>`).join('')}</div>
+ ${s>=1?`<div class="price">מחיר <input type="number" inputmode="numeric" min="0" data-price="${r.k}" value="${S.price[r.k]??''}" aria-label="מחיר"> ₪</div>`:''}
+ <div class="acts">${r.mine!==undefined?`<button class="mini" data-del="shop.${r.k.split('.')[1]}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`}
+function shopSum(){let s=0;for(const k of listKeys('shop'))if((S.status[k]||0)>=1)s+=+S.price[k]||0;$('shopSum').textContent=nis(s)}
+
+/* ---------- בית ---------- */
+const TILES=[
+ ['bag','התיק לבית החולים','M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 0 1 6 0v2',()=>pct('bag')],
+ ['shop','רשימת קניות','M4 5h2l2 11h10l2-8H7M10 20h.01M17 20h.01',()=>pct('shop')],
+ ['prep','הכנה ללידה','M12 4c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z',null],
+ ['hosp','מתי יוצאים לבית החולים','M12 7v5l3 2M12 3a9 9 0 1 0 .01 0',null],
+ ['med','כרטיס רפואי ללידה','M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',()=>{const f=MED.filter(m=>m[2]);return Math.round(f.filter(m=>(S.med[m[0]]||'').trim()).length/f.length*100)}],
+ ['after','סידורים אחרי הלידה','M4 11l8-6 8 6v8H4v-8z',()=>pct('after')],
+ ['mind','גוף ורגש','M7 12a5 5 0 0 1 10 0M5 18h14',null],
+ ['money','מחשבון כלכלי','M6 3h12v18H6zM9 7h6M9 11h.01M15 11h.01M9 15h.01M15 15h.01',null],
+ ['dad','הפינה של אלעד','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0',null],
+ ['log','יומן פיצקית','M8 3v3M16 3v3M4 8h16v12H4zM8 12h8M8 16h5',null],
+ ['time','ציר הזמן שלנו','M5 12h14M8 8v8M16 8v8',null]];
+function renderHome(){
+ const t=today(),b=S.birth?pd(S.birth):null;
+ if(b&&t>=b){const d=Math.round((t-b)/DAY);$('hTitle').textContent=d===0?'פיצקית נולדה היום':`פיצקית בת ${d} ${d===1?'יום':'ימים'}`;$('hSub').textContent='נולדה ב-'+fmt(b)+'.'+b.getFullYear()}
+ else{const g=Math.floor((t-LMP)/DAY);$('hTitle').textContent=`מעין בשבוע ${Math.floor(g/7)}+${g%7}`;$('hSub').textContent='תאריך משוער: 15 בינואר 2027'}
+ const p=overall();$('pAll').textContent=p+'%';$('bAll').style.width=p+'%';
+ const lim=new Date(t.getTime()+7*DAY);
+ let ts=allTasks().filter(x=>!S.hide['task.'+x.id]&&!S.done['task.'+x.id]&&x.d&&(!(b&&t>=b)||x.after||x.mine)).sort((a,b)=>a.d-b.d);
+ let near=ts.slice(0,3);
+ $('weekList').innerHTML=near.length?near.map(x=>`<li><input type="checkbox" class="ck" data-task="${x.id}" aria-label="סימון"><div><b>${esc(x.n)}</b><span class="note">${fmt(x.d)}${x.d<t?' · כבר עבר התאריך, אין לחץ':''} · ${esc(x.who)}${x.note?' · '+esc(x.note):''}</span></div></li>`).join(''):'<li style="display:block">הכול מסומן. כל הכבוד לכם.</li>';
+ $('tiles').innerHTML=TILES.map(([go,tl,d,f],i)=>{const v=f?f():null;return `<button class="tile" data-go="${go}"><span class="hd"><span class="dot" style="background:var(--lav2)"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span><h3>${tl}</h3></span>${v!==null?`<span class="bar" aria-label="${v}%"><i style="width:${v}%"></i></span>`:''}</button>`}).join('');
+}
+
+/* ---------- לוח משימות ---------- */
+const gcal=x=>{const a=x.d,b=new Date(a.getTime()+DAY),f=d=>iso(d).replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.n+' (פיצקית)')+'&dates='+f(a)+'/'+f(b)+'&details='+encodeURIComponent(x.note||'')};
+function renderTasks(){
+ const t=today(),ts=allTasks(),hidden=ts.filter(x=>S.hide['task.'+x.id]),vis=ts.filter(x=>!S.hide['task.'+x.id]);
+ const open=vis.filter(x=>!S.done['task.'+x.id]).sort((a,b)=>(a.d?a.d.getTime():9e15)-(b.d?b.d.getTime():9e15)),done=vis.filter(x=>S.done['task.'+x.id]);
+ const when=x=>{if(!x.d)return 'בלי דד ליין';if(x.after&&!S.birth){const n=TASKS.find(q=>q[0]===x.id)[2];return n+' ימים אחרי הלידה'}return 'עד '+fmt(x.d)};
+ const row=x=>{const late=x.d&&x.d<t&&!S.done['task.'+x.id];return `<div class="item${S.done['task.'+x.id]?' done':''}"><input type="checkbox" class="ck" id="tk-${x.id}" data-task="${x.id}" ${S.done['task.'+x.id]?'checked':''}><div><label for="tk-${x.id}" class="nm">${esc(x.n)}</label><span class="note"><span class="due${late?' late':''}">${when(x)}${late?', עבר':''}</span> · ${esc(x.who)}${x.note?' · '+esc(x.note):''}</span><div class="acts">${x.mine?`<button class="mini" data-tdel="${x.i}">מחיקה</button>`:`<button class="mini" data-hide="task.${x.id}">הסתרה</button>`}${x.d&&!S.done['task.'+x.id]&&!(x.after&&!S.birth)?` <a class="mini" target="_blank" rel="noopener" href="${gcal(x)}">ליומן</a>`:''}</div></div></div>`};
+ const A=open.filter(x=>!(x.after&&!S.birth)),B=open.filter(x=>x.after&&!S.birth);
+ $('taskGroups').innerHTML=(open.length?'':'<div class="card"><p style="margin:0">הכול מסומן. כל הכבוד לכם.</p></div>')+(A.length?`<div class="card">${A.map(row).join('')}</div>`:'')+(B.length?`<h2 style="margin:18px 4px 8px">אחרי הלידה</h2><p class="intro" style="margin-top:0">כשתזינו תאריך לידה בסידורים אחרי הלידה, יופיעו כאן תאריכים.</p><div class="card">${B.map(row).join('')}</div>`:'')
+ +(done.length?`<details class="grp" data-g="t.done"><summary><h3>בוצע (${done.length})</h3></summary><div class="items">${done.map(row).join('')}</div></details>`:'')
+ +(hidden.length?`<details class="grp" data-g="t.hid"><summary><h3>הוסתרו (${hidden.length})</h3></summary><div class="items">${hidden.map(x=>`<div class="hidden-list">${esc(x.n)} <button class="mini" data-unhide="task.${x.id}">החזרה</button></div>`).join('')}</div></details>`:'');
+}
+
+/* ---------- מתי יוצאים ---------- */
+const SIGNS=[
+ ['M12 7v5l3 2M12 3a9 9 0 1 0 .01 0','צירים סדירים כל 5 דקות','בלידה ראשונה, כשזה נמשך שעה עד שעתיים, זה הזמן להתארגן ולצאת. עד אז נשארים בבית, אוכלים, שותים, מתקלחים וזזים.'],
+ ['M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z','ירידת מים','נוסעים לבדיקה גם בלי צירים, בלי בהלה, בתוך שעה עד שעתיים. שמים לב אם המים צלולים או ירקרקים, ומספרים לצוות.'],
+ ['M12 4v10M12 18h.01','דימום טרי, כמו וסת','נוסעים לבית החולים. הפרשה קלה ורודה או חומה עם ריר היא נורמלית ולא דורשת פנייה.'],
+ ['M4 12h3l2-5 4 10 2-5h5','פחות תנועות עובר','לפי מכבי: אחרי ארוחה קלה, שוכבים על הצד השמאלי חצי שעה וסופרים. פחות מ-3 עד 5 תנועות? אוכלים משהו, מחליפים צד וסופרים עוד חצי שעה. עדיין פחות: נבדקים במרכז לבריאות האישה, ואחרי שעות הפעילות במיון יולדות. יש סופר תנועות למטה'],
+ ['M12 3a9 9 0 1 0 .01 0M9 9l6 6M15 9l-6 6','כאב חזק שלא עובר בין הצירים','נוסעים להיבדק.']];
+const HNAV=[['וולפסון','בית חולים וולפסון חולון'],['שערי צדק','המרכז הרפואי שערי צדק ירושלים'],['אסף הרופא','המרכז הרפואי שמיר אסף הרופא'],['שיבא','המרכז הרפואי שיבא תל השומר']];
+function renderHosp(){
+ $('navBtns').innerHTML=HNAV.map(([n,q])=>`<a class="btn${S.hospital===n?'':' ghost'}" style="text-decoration:none;display:inline-flex;align-items:center" href="https://waze.com/ul?q=${encodeURIComponent(q)}&navigate=yes" target="_blank" rel="noopener">${n}</a>`).join('')+`<div class="field" style="width:100%;margin:6px 0 0"><label for="hSel">בית החולים שבחרתם</label><select id="hSel"><option value="">עוד לא החלטנו</option>${HNAV.map(([n])=>`<option${S.hospital===n?' selected':''}>${n}</option>`).join('')}</select><span class="note">לחיצה על שם פותחת ניווט ב-Waze</span></div>`;
+ $('signs').innerHTML='<h2 style="margin-bottom:4px">הסימנים</h2>'+SIGNS.map(([d,t,x])=>`<div class="sign"><span class="dot" style="background:var(--lav2);width:40px;height:40px"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span><div><h3>${t}</h3><p class="small" style="margin:2px 0 0">${x}</p></div></div>`).join('')+'<p class="small" style="margin-top:10px">בכל ספק מתקשרים למוקד מכבי, לחדר הלידה או למיה. עדיף לשאול פעם אחת יותר.</p>';
+ renderTimer();
+ const HOS=['וולפסון','שערי צדק','אסף הרופא','שיבא'];
+ const Q=['האם החדר אחרי הלידה פרטי, ובכמה עולה אם לא','האם אלעד יכול לישון במחלקה','מה המדיניות לגבי ביות, פיצקית בחדר איתכם','האם יש ייעוץ הנקה במחלקה, ומתי','כמה מלווים מותר בחדר הלידה','האם מכבדים תוכנית לידה','כמה זמן בדרך מיפו, ואיפה חונים'];
+ $('tour').innerHTML=Q.map((q,i)=>`<details class="grp"><summary><h3>${q}</h3></summary><div class="items">${HOS.map(h=>`<div class="field"><label>${h}</label><input type="text" data-tour="${i}.${h}" value="${esc(S.tour[i+'.'+h])}"></div>`).join('')}</div></details>`).join('');
+}
+let tick=null;
+const mmss=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+function ctxStats(){
+ const c=S.ctx.filter(x=>x.e),now=Date.now(),hr=c.filter(x=>now-x.s<36e5);
+ if(hr.length<2)return null;
+ const gaps=[];for(let i=1;i<hr.length;i++)gaps.push((hr[i].s-hr[i-1].s)/1e3);
+ return {n:hr.length,gap:gaps.reduce((a,b)=>a+b,0)/gaps.length,dur:hr.reduce((a,x)=>a+(x.e-x.s)/1e3,0)/hr.length,span:(hr[hr.length-1].s-hr[0].s)/6e4};
+}
+function renderTimer(){
+ const c=S.ctx,open=c.length&&!c[c.length-1].e;
+ $('tBtn').textContent=open?'נגמר הציר':'התחיל ציר';
+ clearInterval(tick);
+ const upd=()=>{if(c.length&&!c[c.length-1].e)$('tClock').textContent=mmss((Date.now()-c[c.length-1].s)/1e3);else $('tClock').innerHTML=c.length?`<span style="font-size:16px;color:var(--soft)">מאז תחילת הציר האחרון</span><br>${mmss((Date.now()-c[c.length-1].s)/1e3)}`:'00:00'};
+ upd();tick=setInterval(upd,1000);
+ const st=ctxStats();
+ $('tStat').textContent=st?`בשעה האחרונה: ${st.n} צירים, ציר כל ${mmss(st.gap)} דקות, כל אחד בערך ${Math.round(st.dur)} שניות.`:c.length?'אחרי שני צירים יופיע כאן הקצב.':'';
+ $('tAlert').innerHTML=st&&st.gap<=330&&st.span>=50?'<div class="tip" style="margin:12px 0 0;text-align:start"><h3>הצירים כל 5 דקות כבר שעה</h3><p>בלידה ראשונה זה הזמן להתארגן ולצאת. בכל ספק מתקשרים לחדר הלידה או למיה.</p></div>':'';
+ const L=c.slice(-8);
+ $('tList').innerHTML=L.length?`<div class="tline small"><span>התחלה</span><span>אורך</span><span>מרווח</span><span></span></div>`+L.map((x,i)=>{const gi=c.length-L.length+i,prev=c[gi-1];return `<div class="tline"><span>${hm(x.s)}</span><span>${x.e?Math.round((x.e-x.s)/1e3)+' שנ׳':'עכשיו'}</span><span>${prev?mmss((x.s-prev.s)/1e3):'–'}</span><button class="mini" data-cdel="${gi}" aria-label="מחיקת ציר">✕</button></div>`}).reverse().join(''):'';
+ $('tShare').style.display=st?'':'none';$('tClear').style.display=c.length?'':'none';
+}
+/* ---------- ספירת תנועות לפי מכבי ---------- */
+let ktick=null;
+function renderKick(){
+ const k=S.kick,el=$('kick');clearInterval(ktick);if(!el)return;
+ const hist=(S.kicks||[]).slice(-3).reverse().map(x=>`<div class="tline"><span>${fmt(new Date(x.s))} · ${hm(x.s)}</span><span>${x.c} תנועות ב-${x.m} דק׳</span></div>`).join('');
+ if(!k){el.innerHTML=`<h2>ספירת תנועות</h2><p class="small">לפי מכבי: אחרי ארוחה קלה ושתייה, שוכבים על הצד השמאלי חצי שעה עם הידיים על הבטן. כל תנועה נספרת, גם עדינה.</p><button class="btn" id="kStart" style="min-height:52px;min-width:60%">התחלת ספירה</button>${hist?'<div style="text-align:start;margin-top:10px">'+hist+'</div>':''}`;return}
+ const sec=(Date.now()-k.s)/1e3,left=1800-sec;
+ if(k.c>=3){el.innerHTML=`<h2>${k.c} תנועות ב-${mmss(sec)} דקות</h2><p>זה בטווח שמכבי מגדירה כתקין, לפחות 3 עד 5 תנועות בחצי שעה.</p><button class="btn ghost" id="kEnd">סיום ושמירה</button>`;return}
+ if(left<=0){el.innerHTML=k.r<2?`<h2>${k.c} תנועות בחצי שעה</h2><p>לפי מכבי: אוכלים משהו נוסף, עוברים לצד השני וסופרים עוד חצי שעה.</p><button class="btn" id="kAgain">עוד חצי שעה</button><div><button class="mini" id="kEnd">סיום</button></div>`:`<h2>עדיין פחות מ-3 תנועות</h2><p><b>לפי מכבי צריך להיבדק עכשיו</b> במרכז לבריאות האישה, ואחרי שעות הפעילות במיון יולדות.</p><a class="btn" href="tel:*3555" style="text-decoration:none;display:inline-flex;align-items:center">חיוג למוקד מכבי</a><div><button class="mini" id="kEnd">סיום</button></div>`;return}
+ el.innerHTML=`<h2>ספירת תנועות${k.r>1?', חצי שעה שנייה':''}</h2><div class="big">${k.c}</div><button class="btn" id="kTap" style="min-width:70%;min-height:64px;font-size:20px">הרגשתי תנועה</button><p class="small" id="kLeft">נשארו ${mmss(left)} דקות</p><button class="mini" id="kEnd">ביטול</button>`;
+ ktick=setInterval(()=>{if(cur()!=='hosp'){clearInterval(ktick);return}const l=1800-(Date.now()-k.s)/1e3;if(l<=0)renderKick();else if($('kLeft'))$('kLeft').textContent=`נשארו ${mmss(l)} דקות`},1000);
+}
+
+/* ---------- כרטיס רפואי ---------- */
+const MED=[['lmp','תאריך הווסת האחרון',1,'10.4.2026'],['edd','תאריך לידה משוער',1,'15.1.2027'],['blood','סוג דם ו-Rh',1,''],['gbs','תוצאת בדיקת GBS',1,''],['sugar','בדיקת סוכר (העמסה)',1,''],['hb','המוגלובין אחרון',1,''],['allergy','רגישויות לתרופות',1,''],['meds','תרופות קבועות',1,''],['hist','מחלות או ניתוחים קודמים',1,''],['weight','הערכת משקל אחרונה',0,''],['placenta','מיקום השליה',0,''],['plan','תוכנית לידה: מה חשוב לנו',0,''],['notes','הערות ממיה ומהרופאה',0,'']];
+function renderMed(){
+ $('medForm').innerHTML=MED.map(([k,l,,def])=>`<div class="field"><label for="md-${k}">${l}</label>${k==='notes'||k==='plan'?`<textarea id="md-${k}" data-med="${k}"${k==='plan'?' placeholder="למשל: שיכוך כאבים, מי נוכח בחדר, עור לעור מיד אחרי הלידה, הנקה ראשונה"':''}>${esc(S.med[k]??def)}</textarea>`:`<input type="text" id="md-${k}" data-med="${k}" value="${esc(S.med[k]??def)}">`}</div>`).join('')+'<p class="small">אם סוג הדם שלילי: לפי מכבי ניתנת זריקת אנטי D בשבועות 28 עד 32, ובכל דימום מתייעצים עם הרופא לגבי אנטי D. בדיקת GBS מומלצת בשבועות 35 עד 38.</p>';
+ MED.forEach(([k,,,def])=>{if(S.med[k]===undefined&&def)S.med[k]=def});
+ $('appts').innerHTML=S.appts.length?S.appts.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')).map(a=>`<div class="item${a.done?' done':''}"><input type="checkbox" class="ck" data-appt="${a.k}" ${a.done?'checked':''} aria-label="בוצע"><div><span class="nm">${esc(a.n)}</span><span class="note">${a.d?fmt(pd(a.d)):''}</span><button class="mini" data-adel="${a.k}">מחיקה</button></div></div>`).join(''):'<p class="small">עוד אין תורים. למשל: בדיקת GBS, מוניטור, רופאת נשים.</p>';
+}
+
+/* ---------- מחשבון ---------- */
+const MMAIN=[['elad','נטו של אלעד בחודש',15585,'מתלוש אוקטובר'],['fixed','הוצאות קבועות בחודש','','שכירות, חשבונות, ביטוחים'],['var','הוצאות משתנות בחודש','','אוכל, דלק, בילויים, קניות'],['emerg','קרן חירום, כמה חודשי הוצאה',3,'המקובל: 3 עד 6. כסף נזיל שלא נוגעים בו'],['have','כמה יש לכם היום בחיסכון זמין','','ממלאים כדי לראות אם מספיק']];
+const MBABY=[['diap','חיתולים ומגבונים',250,'כ-300 חיתולים בחודש. לעדכן לפי המחיר שתקנו'],['formula','תמ"ל',0,'רק אם צריך. ממוצע 2026: 500 עד 530 ₪'],['clothes','בגדים',150,'הערכה'],['pharm','פארם ותרופות',150,'הערכה'],['bother','אחר',0,'']];
+const MMORE=[['buffer','מרווח ביטחון על המשתנות (%)',10,'כרית להפתעות'],['dl','דמי לידה ברוטו, תשלום אחד',113000,'הערכה: בערך 1,076 ₪ ליום כפול 105 ימים'],['tax','אחוז ניכויים מדמי הלידה (הערכה)',25,'מס, ביטוח לאומי ובריאות. האחוז המדויק ייקבע בתשלום'],['grant','מענק לידה',2103,'ילד ראשון, 2026'],['kid','קצבת ילדים בחודש, אחרי הכפלת החיסכון',115,'173 ₪ פחות 58 ₪ שעוברים לחיסכון לכל ילד'],['points','נקודות זיכוי לאלעד על פיצקית',605,'2.5 נקודות כפול 242 ₪ בחודש. רק אחרי עדכון טופס 101'],['pens','הפקדה עצמית לפנסיה של מעין בחל"ת',3500,'כמו היום: 1,680 שלה ועוד 1,820 של אגד, בלי פיצויים. לברר מול הקרן'],['move','מעבר דירה ביוני',0,'הובלה, פיקדון, חפיפה בשכירות'],['buy','קניות שעוד נשארו',3800,'למשל עגלה וכיסא, יוצא בינואר']];
+const MON=i=>new Date(2027,i,1).toLocaleDateString('he-IL',{month:'short'});
+const mfld=([k,l,,h])=>`<div class="field"><label for="mf-${k}">${l}</label><input type="number" inputmode="decimal" step="any" id="mf-${k}" data-money="${k}" value="${esc(S.money[k])}">${h?`<span class="note">${h}</span>`:''}</div>`;
+function renderMoneyForm(){
+ if(String(S.money.diap??'').trim()==='')S.money.diap=250;
+ if(S.money.fixed===undefined&&S.money.expenses!==undefined&&String(S.money.expenses).trim()!==''){S.money.fixed=S.money.expenses}
+ if(+S.money.kid===173)S.money.kid=115;
+ [...MMAIN,...MBABY,...MMORE].forEach(([k,,d])=>{if(S.money[k]===undefined)S.money[k]=d});
+ if(S.money.months===undefined)S.money.months=3.5;
+ const key=(c,t)=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c}"></i> ${t}</span>`;
+ $('mForm').innerHTML=`<div class="field"><label for="mRange">כמה זמן מעין בבית: <span id="mVal"></span></label><input type="range" id="mRange" min="3.5" max="12" step="0.5" value="${esc(S.money.months)}" style="width:100%;accent-color:var(--plum);min-height:36px"><div id="mLine" style="display:flex;gap:3px;margin-top:8px"></div><div class="small" style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px">${key('var(--plum)','בתשלום, 15 שבועות')}${key('var(--lav)','ללא תשלום, עד 26 שבועות')}${key('var(--line)','בהסכמת אגד')}</div></div>`
+ +MMAIN.map(mfld).join('')
+ +`<details class="grp" style="box-shadow:none"><summary><h3>עלויות פיצקית</h3><span class="small" id="mBabyT"></span></summary><div class="items">${MBABY.map(mfld).join('')}</div></details>`
+ +`<details class="grp" style="box-shadow:none;margin:0"><summary><h3>המספרים שבחישוב</h3></summary><div class="items">${MMORE.map(mfld).join('')}</div></details>`;
+ calc();
+}
+function calc(){
+ const m=k=>Math.max(0,+S.money[k]||0),M=+S.money.months||3.5,N=Math.ceil(M),blank=k=>String(S.money[k]??'').trim()==='';
+ if($('mVal'))$('mVal').textContent=(M%1?M:Math.round(M))+' חודשים, עד '+new Date(2027,0,15+Math.round(M*30.4)).toLocaleDateString('he-IL',{day:'numeric',month:'long',...(M>=11.5?{year:'numeric'}:{})});
+ if($('mLine')){let h='';for(let i=0;i<N;i++){const mid=i+.5,c=mid<=3.5?'var(--plum)':mid<=6?'var(--lav)':'var(--line)';h+=`<div style="flex:1;text-align:center;font-size:11px;color:var(--soft)"><div style="height:14px;border-radius:5px;background:${c}"></div>${MON(i)}</div>`}$('mLine').innerHTML=h}
+ const baby=MBABY.reduce((t,[k])=>t+m(k),0);
+ if($('mBabyT'))$('mBabyT').textContent=nis(baby)+' בחודש';
+ if(blank('fixed')||blank('var')){$('mOut').innerHTML='<p class="small" style="margin:0">כדי לחשב צריך את ההוצאות הקבועות והמשתנות שלכם. ממלאים אותן למעלה.</p>';$('mTable').innerHTML='';return}
+ const out0=m('fixed')+m('var')*(1+m('buffer')/100)+baby, inc0=m('elad')+m('kid')+m('points'), lump=m('dl')*(1-m('tax')/100)+m('grant');
+ let bal=0,low=0,lowI=-1,rows='';const B=[0,0,0];
+ for(let i=0;i<N;i++){const d=new Date(2027,i,1);
+  let inc=inc0+(i===0?lump:0),out=out0+(i===0?m('buy'):0)+(i+.5>3.5?m('pens'):0)+(i===5?m('move'):0),gap=out-(inc0);
+  if(gap>0)B[i<1?0:i<6?1:2]+=gap;
+  bal+=inc-out;if(bal<low){low=bal;lowI=i}
+  rows+=`<tr><td>${d.toLocaleDateString('he-IL',{month:'long',year:'numeric'})}</td><td class="n">${nis(inc)}</td><td class="n">${nis(out)}</td><td class="n">${nis(bal)}</td></tr>`}
+ $('mTable').innerHTML=`<thead><tr><th>חודש</th><th class="n">נכנס</th><th class="n">יוצא</th><th class="n">יתרה</th></tr></thead><tbody>${rows}</tbody>`;
+ if(N<=5&&m('move'))B[1]+=m('move');
+ const gapM=out0-inc0, leave=B[0]+B[1]+B[2], emerg=Math.round(m('emerg')*out0), total=leave+emerg, fromSav=Math.max(0,total-lump);
+ let h=`<p class="small" style="margin:0">להשאיר בצד מההתחלה</p><div class="mres" style="font-size:38px">${nis(total)}</div>
+ <p class="small" style="margin:4px 0 0">${nis(leave)} לחופשה ועוד ${nis(emerg)} קרן חירום. דמי הלידה והמענק מביאים ${nis(lump)}, ו<b>מהחיסכון צריך ${nis(fromSav)}</b>.</p>`;
+ if(!blank('have')){const d=m('have')-fromSav;h+=`<div class="tline" style="margin-top:10px"><span>${d>=0?'יש לכם מספיק, ונשאר':'חסר בחיסכון'}</span><b>${nis(Math.abs(d))}</b></div>`}
+ h+=`<div class="tline" style="margin-top:10px"><span>הבית צריך כל חודש</span><b>${nis(out0)}</b></div>
+ <div class="tline"><span>${gapM>0?'חסר כל חודש מעבר למשכורת של אלעד':'נשאר כל חודש מהמשכורת'}</span><b>${nis(Math.abs(gapM))}</b></div>`;
+ const BK=[['עו"ש','ינואר'],['קרן כספית או פק"מ 3 חודשים','פברואר עד יוני'],['פק"מ חצי שנה','מיולי']];
+ h+=`<h3 style="margin-top:14px">איפה לשים את הסכום</h3><div class="tline"><span>קרן כספית <span class="small">· קרן החירום, נזיל תמיד</span></span><b>${nis(emerg)}</b></div>`+B.map((v,i)=>v?`<div class="tline"><span>${BK[i][0]} <span class="small">· ${BK[i][1]}</span></span><b>${nis(v)}</b></div>`:'').join('');
+ $('mOut').innerHTML=h;
+}
+
+/* ---------- יומן פיצקית ---------- */
+const LT={feed:'האכלה',wet:'חיתול רטוב',dirty:'חיתול מלוכלך',sleep:'שינה',vitd:'ויטמין D',weight:'משקל'};
+const SIDE={R:'ימין',L:'שמאל',B:'בקבוק'};
+const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));return m<60?`לפני ${m} דק׳`:`לפני ${Math.floor(m/60)} שע׳ ו-${m%60} דק׳`};
+let ltick=null;
+const logAt=()=>{const v=$('logTime')&&$('logTime').value;if(!v)return Date.now();const [h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d>Date.now())d.setDate(d.getDate()-1);$('logTime').value='';return d.getTime()};
+function logSummary(){
+ const L=S.blog,t0=today().getTime(),td=L.filter(x=>x.s>=t0),c=f=>td.filter(f).length;
+ const nurse=td.filter(x=>x.t==='feed'&&(x.side==='R'||x.side==='L')&&x.e).reduce((a,x)=>a+(x.e-x.s),0)/6e4;
+ const ml=td.filter(x=>x.t==='feed'&&x.side==='B').reduce((a,x)=>a+(+x.ml||0),0);
+ const sm=td.filter(x=>x.t==='sleep').reduce((a,x)=>a+((x.e||Date.now())-x.s),0)/6e4;
+ return {feeds:c(x=>x.t==='feed'&&!x.cont),nurse,ml,wet:c(x=>x.t==='wet'),dirty:c(x=>x.t==='dirty'),sleep:sm,vitd:c(x=>x.t==='vitd')>0};
+}
+function renderLog(){
+ const L=S.blog;clearInterval(ltick);
+ const fa=L.filter(x=>x.t==='feed'&&(x.side==='R'||x.side==='L')&&!x.e).pop(),sl=L.filter(x=>x.t==='sleep').pop(),asleep=sl&&!sl.e;
+ const lf=L.filter(x=>x.t==='feed'&&!x.cont).sort((a,b)=>a.s-b.s).pop(),lastSide=L.filter(x=>x.t==='feed'&&(x.side==='R'||x.side==='L')).pop();
+ const head=()=>{
+  if(fa){$('logLast').innerHTML=`<div class="big" style="font-family:'Varela Round';font-size:34px">${mmss((Date.now()-fa.s)/1e3)}</div><b>הנקה בצד ${SIDE[fa.side]}</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-lend="1" style="flex:1">סיום הנקה</button><button class="btn ghost" data-lswap="1" style="flex:1">החלפת צד</button></div>`;return}
+  $('logLast').innerHTML=`<b>${lf?'האכלה אחרונה '+ago(lf.s)+' ('+hm(lf.s)+(lf.side?', '+SIDE[lf.side]:'')+')':'עוד לא נרשמה האכלה'}</b>${lastSide?`<span class="note">הנקה אחרונה התחילה בצד ${SIDE[(L.filter(x=>x.t==='feed'&&(x.side==='R'||x.side==='L')&&!x.cont).pop()||lastSide).side]}</span>`:''}${asleep?`<span class="note">ישנה מ-${hm(sl.s)}, ${ago(sl.s).replace('לפני ','כבר ')}</span>`:''}`};
+ head();if(fa||asleep)ltick=setInterval(head,1000);
+ $('sleepBtn').textContent=asleep?'התעוררה':'נרדמה';
+ const sm=logSummary();
+ $('vitBtn').textContent=sm.vitd?'ויטמין D ✓':'ויטמין D';$('vitBtn').classList.toggle('on',sm.vitd);
+ $('logToday').innerHTML=`<div class="tline"><span>האכלות</span><b>${sm.feeds}</b></div>${sm.nurse?`<div class="tline"><span>זמן הנקה</span><b>${Math.round(sm.nurse)} דק׳</b></div>`:''}${sm.ml?`<div class="tline"><span>בקבוק</span><b>${sm.ml} מ״ל</b></div>`:''}<div class="tline"><span>חיתולים רטובים</span><b>${sm.wet}</b></div><div class="tline"><span>חיתולים מלוכלכים</span><b>${sm.dirty}</b></div><div class="tline"><span>שינה</span><b>${Math.floor(sm.sleep/60)} שע׳ ${Math.round(sm.sleep%60)} דק׳</b></div><div class="tline"><span>ויטמין D</span><b>${sm.vitd?'ניתן':'עוד לא'}</b></div>`;
+ const desc=x=>x.t==='feed'?(!x.side?'האכלה':x.side==='B'?`בקבוק${x.ml?' '+x.ml+' מ״ל':''}`:`הנקה ${SIDE[x.side]||''}${x.e?(x.e>x.s?', '+Math.round((x.e-x.s)/6e4)+' דק׳':''):' עכשיו'}`):x.t==='sleep'?(x.e?'שינה עד '+hm(x.e):'שינה, עכשיו'):x.t==='weight'?`משקל ${x.kg} ק״ג`:LT[x.t];
+ $('logList').innerHTML=L.slice().sort((a,b)=>b.s-a.s).slice(0,25).map(x=>`<div class="tline"><span>${new Date(x.s).toDateString()===new Date().toDateString()?'':fmt(new Date(x.s))+' '}${hm(x.s)} · ${desc(x)}</span><button class="mini" data-ldel="${x.k}">מחיקה</button></div>`).join('')||'<p class="small" style="margin:0">עוד אין רישומים.</p>';
+ const W=L.filter(x=>x.t==='weight');$('wList').innerHTML=W.slice(-5).reverse().map(x=>`<div class="tline"><span>${fmt(new Date(x.s))}.${new Date(x.s).getFullYear()}</span><b>${x.kg} ק״ג</b></div>`).join('');
+}
+function logAct(d){
+ const L=S.blog,now=Date.now(),fa=L.filter(x=>x.t==='feed'&&(x.side==='R'||x.side==='L')&&!x.e).pop();
+ if(d.lend){if(fa)fa.e=now}
+ else if(d.lswap){if(fa){fa.e=now;L.push({k:newk(),t:'feed',side:fa.side==='R'?'L':'R',s:now,cont:1})}}
+ else if(d.log==='R'||d.log==='L'){if(fa)fa.e=now;const at=logAt();L.push({k:newk(),t:'feed',side:d.log,s:at,...(at<now-6e4?{e:at}:{})})}
+ else if(d.log==='B'){const ml=+($('mlIn').value||0);L.push({k:newk(),t:'feed',side:'B',ml:ml||'',s:logAt()});$('mlIn').value=''}
+ else if(d.log==='sleep'){const sl=L.filter(x=>x.t==='sleep').pop();if(sl&&!sl.e)sl.e=Math.max(sl.s,logAt());else L.push({k:newk(),t:'sleep',s:logAt()})}
+ else if(d.log==='vitd'){const t0=today().getTime(),i=L.findIndex(x=>x.t==='vitd'&&x.s>=t0);if(i>=0)L.splice(i,1);else L.push({k:newk(),t:'vitd',s:logAt()})}
+ else if(d.log==='weight'){const kg=parseFloat($('kgIn').value);if(!(kg>0&&kg<30))return;const dv=$('kgDate').value;L.push({k:newk(),t:'weight',kg,s:dv?pd(dv).getTime()+12*36e5:now});$('kgIn').value=''}
+ else L.push({k:newk(),t:d.log,s:logAt()});
+ if(L.length>3000)L.splice(0,L.length-3000);
+ save();renderLog();
+}
+
+/* ---------- ציר זמן ---------- */
+function renderJournal(){
+ if(!$('jDate').value)$('jDate').value=iso(today());
+ const j=S.journal.slice().sort((a,b)=>b.d.localeCompare(a.d));
+ $('journal').innerHTML=j.length?j.map(e=>`<div class="entry"><b>${fmt(pd(e.d))}.${e.d.slice(0,4)}</b><p style="white-space:pre-wrap">${esc(e.t)}</p>${e.img?`<img src="${e.img}" alt="">`:''}<button class="mini" data-jdel="${e.k}">מחיקה</button></div>`).join(''):'<p class="small" style="margin:0">עוד אין רגעים. אולי הטיול בדרום אפריקה, הטיול הראשון של פיצקית?</p>';
+}
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+
+/* ---------- אנשי קשר ---------- */
+const BASE_CALLS=[['מיה',''],['חדר הלידה',''],['מוקד מכבי 24/7','*3555','לאחיות: 4 ואז 3'],['מד״א','101'],['ההורים של מעין','']];
+function renderCalls(){
+ if(!S.callsInit){S.calls=BASE_CALLS.map(([n,p,h])=>({k:Math.random().toString(36).slice(2),n,p,h:h||''}));S.callsInit=1;save()}
+ $('callList').innerHTML=S.calls.map(c=>`<div class="crow"><div><b>${esc(c.n)}</b><span class="note">${c.p?esc(c.p):'עוד לא מולא'}${c.h?' · '+esc(c.h):''}</span><input type="tel" data-cp="${c.k}" value="${esc(c.p)}" placeholder="מספר" aria-label="טלפון של ${esc(c.n)}" style="margin-top:6px;min-height:38px"></div>${c.p?`<a class="btn" href="tel:${esc(c.p.replace(/[^0-9*+#]/g,'').replace('*','%2A'))}">חיוג</a>`:''}</div>`).join('');
+}
+
+/* ---------- מקורות ---------- */
+function renderSrc(){for(const el of document.querySelectorAll('[data-src]')){const L=SRC[el.dataset.src]||[];el.innerHTML=`<details class="grp"><summary><h3>מאיפה זה בא</h3></summary><div class="items src"><ul>${L.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div></details>`}}
+
+/* ---------- ניווט ---------- */
+const VIEWS=['log','home','tasks','bag','shop','prep','hosp','med','after','mind','money','dad','time'];
+function go(v){if(!VIEWS.includes(v))v='home';
+ for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
+ if(v==='home')renderHome();if(v==='tasks')renderTasks();if(LISTS[v])renderList(v);if(v==='shop')shopSum();
+ if(v==='hosp'){renderHosp();renderKick()}if(v==='med')renderMed();if(v==='money')renderMoneyForm();if(v==='time')renderJournal();if(v==='log')renderLog();
+ if(v==='after'){$('bDate').max=iso(today());if(S.birth)$('bDate').value=S.birth}
+ const h=v==='home'?'':'#'+v;if(location.hash!==h)history.replaceState(null,'',h||location.pathname);window.scrollTo(0,0);
+}
+const cur=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'home'};
+const keep=fn=>{const y=scrollY,box=document.querySelector('.view.on'),key=d=>d.dataset.g||d.querySelector('summary')?.textContent,op=new Set([...box.querySelectorAll('details[open]')].map(key));fn();for(const d of box.querySelectorAll('details'))d.open=op.has(key(d));scrollTo(0,y)};
+const rerender=()=>keep(()=>{const v=cur();if(LISTS[v])renderList(v);if(v==='shop')shopSum();if(v==='tasks')renderTasks();if(v==='home')renderHome();if(v==='med')renderMed()});
+const snap=()=>JSON.stringify(S);
+let toastT=null;
+function toast(msg,sn){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}el.innerHTML=`<span>${msg}</span>${sn?'<button id="undoBtn">ביטול</button>':''}`;el.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',5000);const u=$('undoBtn');if(u)u.onclick=()=>{S=JSON.parse(sn);save();go(cur());el.style.display='none'}}
+const newk=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.go){go(d.go);return}
+ if(d.hide){const sn=snap();S.hide[d.hide]=1;save();rerender();toast('הוסתר',sn);return}
+ if(d.log||d.lend||d.lswap){logAct(d);return}
+ if(d.cdel!==undefined){const sn=snap();S.ctx.splice(+d.cdel,1);save();renderTimer();toast('הציר נמחק',sn);return}
+ if(d.share){const [name]=d.share.split('|');const miss=[];for(const g of LISTS[name]){if(g.info)continue;const rows=[...g.items.map((it,i)=>({k:name+'.'+g.id+'.'+i,n:it[0]})),...(S.extra[name+'.'+g.id]||[]).map(x=>({k:name+'.'+g.id+'.x'+x.k,n:x.n}))].filter(r=>!S.hide[r.k]&&!isDone(name,r.k)&&!(name==='shop'&&(S.status[r.k]||0)>=1));if(rows.length)miss.push('*'+g.t+'*\\n'+rows.map(r=>'• '+r.n).join('\\n'))}
+  window.open(wa((name==='shop'?'מה עוד צריך לקנות לפיצקית:':'מה עוד חסר בתיק לבית החולים:')+'\\n\\n'+(miss.join('\\n\\n')||'הכול מוכן')),'_blank');return}
+ if(d.unhide){delete S.hide[d.unhide];save();rerender();return}
+ if(d.del){const sn=snap();toast('נמחק',sn);const arr=S.extra[d.del]||[];const i=arr.findIndex(x=>x.k===d.x);if(i>=0)arr.splice(i,1);S.open=d.del;save();rerender();return}
+ if(d.st){S.status[d.st]=+d.v;S.open=d.st.split('.').slice(0,2).join('.');save();keep(()=>{renderList('shop');shopSum()});return}
+ if(d.tdel!==undefined){const sn=snap();S.tasks.splice(+d.tdel,1);save();rerender();toast('המשימה נמחקה',sn);return}
+ if(d.ldel){const sn=snap();S.blog=S.blog.filter(x=>x.k!==d.ldel);save();renderLog();toast('נמחק',sn);return}
+ if(d.adel){const sn=snap();S.appts=S.appts.filter(a=>a.k!==d.adel);save();renderMed();toast('נמחק',sn);return}
+ if(d.jdel){const sn=snap();S.journal=S.journal.filter(a=>a.k!==d.jdel);save();renderJournal();toast('נמחק',sn);return}
+  if(t.id==='tBtn'){const c=S.ctx;if(c.length&&!c[c.length-1].e)c[c.length-1].e=Date.now();else c.push({s:Date.now()});if(c.length>60)c.splice(0,c.length-60);save();renderTimer();return}
+ if(t.id==='tClear'){const sn=snap();S.ctx=[];save();renderTimer();toast('הרשימה נוקתה',sn);return}
+ if(t.id==='tShare'){const st=ctxStats();if(st)window.open(wa(`שעון צירים: בשעה האחרונה ${st.n} צירים, ציר כל ${mmss(st.gap)} דקות, כל אחד בערך ${Math.round(st.dur)} שניות.\nהאחרונים: `+S.ctx.slice(-6).map(x=>hm(x.s)+(x.e?' ('+Math.round((x.e-x.s)/1e3)+' שנ׳)':'')).join(', ')),'_blank');return}
+ if(t.id==='kStart'){S.kick={s:Date.now(),c:0,r:1};save();renderKick();return}
+ if(t.id==='kTap'){S.kick.c++;save();renderKick();return}
+ if(t.id==='kAgain'){S.kick={s:Date.now(),c:S.kick.c,r:2};save();renderKick();return}
+ if(t.id==='kEnd'){const k=S.kick;if(k&&k.c){S.kicks=S.kicks||[];S.kicks.push({s:k.s,c:k.c,m:Math.min(30*k.r,Math.round((Date.now()-k.s)/6e4)+(k.r-1)*30)})}S.kick=null;save();renderKick();return}
+ if(t.id==='logShare'){const m=logSummary();window.open(wa(`פיצקית היום (${fmt(today())}): ${m.feeds} האכלות${m.nurse?', '+Math.round(m.nurse)+' דק׳ הנקה':''}${m.ml?', '+m.ml+' מ״ל בקבוק':''}, ${m.wet} חיתולים רטובים, ${m.dirty} מלוכלכים, ${Math.floor(m.sleep/60)} שע׳ ${Math.round(m.sleep%60)} דק׳ שינה. ויטמין D: ${m.vitd?'ניתן':'עוד לא'}.`),'_blank');return}
+ if(t.id==='bkMake'){const txt=JSON.stringify(S);$('bkText').value=txt;$('bkMsg').textContent='הגיבוי מוכן בתיבה. אפשר להעתיק ולשמור אותו בפתק או לשלוח לעצמכם.';try{const dl=window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename:'pitzkit-backup-'+iso(today())+'.json',data:txt});$('bkMsg').textContent='הקובץ נשמר. הגיבוי מופיע גם בתיבה.'}}catch(err){}return}
+ if(t.id==='bkLoad'){try{const o=JSON.parse($('bkText').value);if(!o||typeof o!=='object'||!o.reset1&&!o.done)throw 0;const sn=snap();S=o;save();go(cur());toast('השחזור הושלם',sn)}catch(err){$('bkMsg').textContent='הטקסט לא נראה כמו גיבוי של פיצקית.'}return}
+ if(t.id==='bSave'){const v=$('bDate').value;if(v&&pd(v)<=today()){S.birth=v;save();$('bSave').textContent='נשמר'}else if(v)$('bSave').textContent='תאריך עתידי?';else{delete S.birth;save();$('bSave').textContent='נמחק'}return}
+ if(t.id==='openCalls'){renderCalls();$('calls').classList.add('on');return}
+ if(t.id==='closeCalls'){$('calls').classList.remove('on');return}
+ if(t.id==='jAdd'){const tx=$('jText').value.trim(),f=$('jImg').files[0];if(!tx&&!f)return;let img='';
+  try{if(f)img=await shrink(f)}catch(err){$('jMsg').textContent='לא הצלחתי לקרוא את התמונה.'}
+  S.journal.push({k:newk(),d:$('jDate').value||iso(today()),t:tx,img});save();
+  if(saveErr){S.journal.pop();$('jMsg').textContent='הזיכרון בטלפון התמלא. אפשר לשמור בלי תמונה, ובגרסה המסונכרנת לא תהיה המגבלה הזו.';return}
+  $('jText').value='';$('jImg').value='';$('jMsg').textContent='נוסף לציר.';renderJournal();return}
+});
+$('calls').addEventListener('click',e=>{if(e.target.id==='calls')$('calls').classList.remove('on')});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.k){S.done[d.k]=t.checked;S.open=t.closest('details')?.dataset.g;save();rerender();return}
+ if(d.task){S.done['task.'+d.task]=t.checked;save();rerender();return}
+ if(d.appt){const a=S.appts.find(x=>x.k===d.appt);if(a)a.done=t.checked;save();renderMed();return}
+ if(t.id==='hSel'){S.hospital=t.value;save();renderHosp();return}
+ if(d.price){const v=Math.max(0,+t.value||0);S.price[d.price]=v||'';t.value=v||'';save();shopSum();return}
+ if(d.cp){const c=S.calls.find(x=>x.k===d.cp);if(c)c.p=t.value.trim();save();renderCalls();return}
+});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.med){S.med[d.med]=t.value;save();return}
+ if(d.tour){S.tour[d.tour]=t.value;save();return}
+ if(d.money){S.money[d.money]=t.value;save();calc();return}
+ if(t.id==='mRange'){S.money.months=+t.value;save();calc();return}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input[type=text]'),v=inp?.value.trim();
+ if(f.dataset.add){if(!v)return;(S.extra[f.dataset.add]=S.extra[f.dataset.add]||[]).push({k:newk(),n:v});S.open=f.dataset.add;save();rerender();return}
+ if(f.id==='taskAdd'){if(!v)return;S.tasks.push({k:newk(),n:v,d:f.querySelector('input[type=date]').value,who:f.querySelector('select').value});save();rerender();f.reset();return}
+ if(f.id==='apptAdd'){if(!v)return;S.appts.push({k:newk(),n:v,d:f.querySelector('input[type=date]').value,done:false});save();renderMed();return}
+ if(f.id==='callAdd'){const tel=f.querySelector('input[type=tel]').value.trim();if(!v)return;S.calls.push({k:newk(),n:v,p:tel,h:''});save();renderCalls();return}
+});
+window.addEventListener('hashchange',()=>go(cur()));
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS'||!d.open)return;for(const o of d.parentElement.children)if(o!==d&&o.tagName==='DETAILS'&&o.open)o.open=false},true);
+for(const name of Object.keys(LISTS))for(const g of LISTS[name])g.items.forEach((it,i)=>{const k=name+'.'+g.id+'.'+i;if(it[2]!==undefined){if(name==='shop'){if(S.status[k]===undefined)S.status[k]=it[2]}else if(S.done[k]===undefined)S.done[k]=true}});
+for(const k in S.status)if(S.status[k]===3&&/^shop\.(sleep|diaper)\./.test(k))S.status[k]=2;
+if(+S.money.kid===173)S.money.kid=115;
+save();
+MED.forEach(([k,,,def])=>{if(S.med[k]===undefined&&def)S.med[k]=def});
+renderSrc();go(cur());
+}
+</script>
+</body>
+</html>
