@@ -245,7 +245,9 @@ for(const k of ['tasks','appts','ctx','journal','calls'])S[k]=S[k]||[];
 if(!S.reset1){for(const k of ['done','hide','extra','status','price'])S[k]={};S.tasks=[];S.ctx=[];S.open=null;S.reset1=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S.blog=S.blog||[];
 let saveErr=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveErr=false}catch(e){saveErr=true}};
+let syncPush=null;
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveErr=false}catch(e){saveErr=true}};
+const save=()=>{saveLocal();if(syncPush)syncPush()};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const DAY=864e5,LMP=new Date(2026,3,10),EDD=new Date(2027,0,15);
@@ -664,12 +666,65 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f
 });
 window.addEventListener('hashchange',()=>go(cur()));
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS'||!d.open)return;for(const o of d.parentElement.children)if(o!==d&&o.tagName==='DETAILS'&&o.open)o.open=false},true);
-for(const name of Object.keys(LISTS))for(const g of LISTS[name])g.items.forEach((it,i)=>{const k=name+'.'+g.id+'.'+i;if(it[2]!==undefined){if(name==='shop'){if(S.status[k]===undefined)S.status[k]=it[2]}else if(S.done[k]===undefined)S.done[k]=true}});
-for(const k in S.status)if(S.status[k]===3&&/^shop\.(sleep|diaper)\./.test(k))S.status[k]=2;
-if(+S.money.kid===173)S.money.kid=115;
-save();
-MED.forEach(([k,,,def])=>{if(S.med[k]===undefined&&def)S.med[k]=def});
+function applyDefaults(){
+ for(const k of ['done','hide','extra','status','price','med','money','tour'])S[k]=S[k]||{};
+ for(const k of ['tasks','appts','ctx','journal','calls','blog','kicks'])S[k]=S[k]||[];
+ for(const name of Object.keys(LISTS))for(const g of LISTS[name])g.items.forEach((it,i)=>{const k=name+'.'+g.id+'.'+i;if(it[2]!==undefined){if(name==='shop'){if(S.status[k]===undefined)S.status[k]=it[2]}else if(S.done[k]===undefined)S.done[k]=true}});
+ for(const k in S.status)if(S.status[k]===3&&/^shop\.(sleep|diaper)\./.test(k))S.status[k]=2;
+ if(+S.money.kid===173)S.money.kid=115;
+ MED.forEach(([k,,,def])=>{if(S.med[k]===undefined&&def)S.med[k]=def});
+}
+applyDefaults();save();
 renderSrc();go(cur());
+
+/* ---------- סנכרון בין הטלפונים (Firebase) ---------- */
+const SYNC_ON=/github\.io$/.test(location.hostname)||new URLSearchParams(location.search).has('synctest');
+const FB={apiKey:"AIzaSyD8fjPAXftbkRmOhbA-WG7KO7M8mnHH7V0",authDomain:"pitzkit-af8e2.firebaseapp.com",databaseURL:"https://pitzkit-af8e2-default-rtdb.europe-west1.firebasedatabase.app",projectId:"pitzkit-af8e2",storageBucket:"pitzkit-af8e2.firebasestorage.app",messagingSenderId:"938472162972",appId:"1:938472162972:web:c2dd620c3d079d385c0f59"};
+const ARR=new Set(['tasks','ctx','kicks','blog','journal','appts','calls']),SKIP=new Set(['open']);
+const enc=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E'),dec=k=>decodeURIComponent(k);
+function flat(o){const f={};for(const K in o){if(SKIP.has(K))continue;const v=o[K];
+ if(ARR.has(K)&&Array.isArray(v))v.forEach((it,i)=>{const id=it&&(it.k??it.s);f[K+'/'+enc(id??('i'+i))]=JSON.stringify({...it,_i:i})});
+ else if(v&&typeof v==='object'&&!Array.isArray(v)){for(const c in v)if(v[c]!==undefined)f[K+'/'+enc(c)]=JSON.stringify(v[c])}
+ else if(v!==undefined&&v!==null)f['_/'+enc(K)]=JSON.stringify(v)}return f}
+function unflat(tree){const o={};for(const K in tree||{}){const node=tree[K];
+ if(K==='_'){for(const c in node)try{o[dec(c)]=JSON.parse(node[c])}catch(e){}continue}
+ if(ARR.has(K)){o[K]=Object.values(node).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean).sort((a,b)=>(a._i??0)-(b._i??0)||String(a.k??a.s).localeCompare(String(b.k??b.s))).map(x=>{const y={...x};delete y._i;return y});continue}
+ o[K]={};for(const c in node)try{o[K][dec(c)]=JSON.parse(node[c])}catch(e){}}return o}
+function treeFromFlat(f){const t={};for(const p in f){const [a,b]=p.split('/');(t[a]=t[a]||{})[b]=f[p]}return t}
+let lastFlat={},dbRef=null,pushT=null,pendingRender=false;
+function pushNow(){if(!dbRef)return;const cur=flat(S),up={};for(const p in cur)if(cur[p]!==lastFlat[p])up[p]=cur[p];for(const p in lastFlat)if(!(p in cur))up[p]=null;lastFlat=cur;if(Object.keys(up).length)dbRef.update(up).catch(err=>syncStatus('שגיאה בשמירה לענן. השינוי נשמר בטלפון.'))}
+function applyRemote(tree){const f={};for(const K in tree||{})for(const c in tree[K])f[K+'/'+c]=tree[K][c];
+ if(JSON.stringify(f)===JSON.stringify(lastFlat))return;
+ const keepLocal={};for(const k of SKIP)keepLocal[k]=S[k];
+ S=Object.assign(unflat(tree),keepLocal);applyDefaults();lastFlat=flat(S);saveLocal();
+ const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'){pendingRender=true;return}
+ keep(()=>go(cur()))}
+document.addEventListener('focusout',()=>{if(pendingRender){pendingRender=false;setTimeout(()=>keep(()=>go(cur())),50)}});
+function syncStatus(msg,user){const el=$('syncBox');if(!el)return;el.innerHTML=user?`<p class="small" style="margin:0">מחובר כ-${esc(user.email)}. כל שינוי מסונכרן אוטומטית.</p><button class="mini" id="syncOut">התנתקות</button>`:`<p class="small" style="margin:0 0 8px">${esc(msg||'לא מחובר. השינויים נשמרים רק בטלפון הזה.')}</p><button class="btn" id="syncIn">כניסה עם גוגל</button>`}
+function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)})}
+if(SYNC_ON)(async()=>{
+ const box=document.createElement('div');box.className='card';box.id='syncBox';box.style.marginTop='14px';const home=$('v-home');home.insertBefore(box,home.querySelector('.foot')||null);syncStatus('מתחבר…');
+ try{for(const f of ['firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js'])await loadScript('vendor/'+f)}catch(e){syncStatus('אין חיבור לאינטרנט. השינויים נשמרים בטלפון.');return}
+ firebase.initializeApp(FB);const auth=firebase.auth(),db=firebase.database();
+ auth.getRedirectResult().catch(()=>{});
+ document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='syncIn'){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(pr)}catch(err){if(/popup|operation-not-supported/i.test(err.code||''))auth.signInWithRedirect(pr);else syncStatus('הכניסה לא הצליחה. נסו שוב.')}}
+  if(t.id==='syncOut'){dbRef&&dbRef.off();dbRef=null;syncPush=null;await auth.signOut()}});
+ auth.onAuthStateChanged(async user=>{
+  if(!user){dbRef=null;syncPush=null;syncStatus();return}
+  const ref=db.ref('h/main');
+  try{const snap=await ref.get();const tree=snap.val()||{};
+   const remote={};for(const K in tree)for(const c in tree[K])remote[K+'/'+c]=tree[K][c];
+   const local=flat(S),extra={};for(const p in local)if(!(p in remote))extra[p]=local[p];
+   if(Object.keys(extra).length)await ref.update(extra);
+   const merged=treeFromFlat(Object.assign({},remote,extra));
+   lastFlat={};dbRef=ref;applyRemote(merged);lastFlat=flat(S);
+   syncPush=()=>{clearTimeout(pushT);pushT=setTimeout(pushNow,400)};
+   ref.on('value',s=>applyRemote(s.val()||{}),err=>syncStatus('אין הרשאה. החשבון הזה לא ברשימת המורשים.'));
+   syncStatus('',user);
+  }catch(err){syncStatus('החשבון '+user.email+' לא מורשה לגשת לנתונים של פיצקית.');dbRef=null}
+ });
+})();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
