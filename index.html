@@ -100,6 +100,7 @@ textarea{min-height:80px;resize:vertical}
 .field{margin:10px 0}
 .field label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bkrow{padding:10px 0;border-bottom:1px solid var(--line)}.bkrow:last-child{border-bottom:0}.bkrow .add{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;margin-top:6px}.bkrow input{flex:0 0 110px;width:110px;min-height:42px}.bkrow .add span{white-space:nowrap}.bkok{color:var(--sagei);font-weight:700}
 .mres{font-family:"Varela Round";font-size:30px;color:var(--plum);line-height:1.1}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 4px;border-top:1px solid var(--line);text-align:start}
@@ -117,7 +118,7 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 4px 18px #0003;max-width:92vw}.toast button{background:none;border:0;color:#e2d8f2;font-weight:700;text-decoration:underline;min-height:36px;cursor:pointer}
 .tline .mini{padding:0 4px}
 .card>.item:first-child{border-top:0;padding-top:0}
-#mOut .tline>:last-child{white-space:nowrap;flex-shrink:0}
+#mOut .tline>:last-child,#mBk .tline>:last-child{white-space:nowrap;flex-shrink:0}
 #v-home .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.hero h1,.hero p{grid-column:1}.hero h1{font-size:clamp(21px,6.2vw,30px);line-height:1.15}.ring{grid-column:2;grid-row:1/span 2;position:relative;width:112px;height:112px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10}.ring .rt{stroke:var(--lav2)}.ring .rv{stroke:var(--sage);stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset .8s ease}@media(prefers-reduced-motion:reduce){.ring .rv{transition:none}}.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.rc b{font-family:'Varela Round',sans-serif;font-size:24px;color:var(--ink)}.rc span{font-size:12px;color:var(--soft);line-height:1.2}
 #gate{display:none}html.locked #gate{display:flex;position:fixed;inset:0;z-index:100;background:var(--bg);align-items:center;justify-content:center;padding:24px}html.locked body{overflow:hidden}
 .hidden-list{font-size:14px;color:var(--soft);padding:6px 0}
@@ -206,6 +207,7 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 
   <section class="view" id="v-money"><button class="back" data-go="home">→ חזרה</button><h1>מחשבון כלכלי</h1>
     <div class="card hero" id="mOut"></div>
+    <div class="card" id="mBk" style="display:none"></div>
     <div class="card" id="mForm"></div>
     <details class="grp"><summary><span>חודש אחרי חודש</span></summary><div class="items" style="overflow-x:auto"><table id="mTable"></table></div></details>
     <div class="tip"><h3>כדאי לדעת</h3><p>דמי הלידה מגיעים בתשלום אחד, אז בחודש הראשון יש עודף ובחודשים שאחריו חוסר.</p><p>אחרי התקופה בתשלום אגד מפסיקה להפריש לפנסיה. ההפקדה העצמית של מעין כבר בחישוב.</p><p>החישוב נגמר ביום החזרה לעבודה. מעון או משפחתון יתחילו אחריו, ולא נכנסו לכאן.</p><p>ליתר ביטחון, החישוב מתחיל בינואר בלי משכורת של מעין.</p><p>הסכומים של ביטוח לאומי הם של 2026 ומתעדכנים בינואר 2027.</p></div>
@@ -521,13 +523,21 @@ function renderMoneyForm(){
  +`<details class="grp" style="box-shadow:none;margin:0"><summary><h3>המספרים שבחישוב</h3></summary><div class="items">${MMORE.map(mfld).join('')}</div></details>`;
  calc();
 }
+let bkSig='';
+function bkStat(k,v){const t=Math.max(0,+S.money['t_'+k]||0),r=Math.round(v-t);return r>0?`חסר עוד ${nis(r)}`:'<span class="bkok">✓ הושלם</span>'}
+function renderBk(L){const el=$('mBk');if(!el)return;if(!L.length){el.style.display='none';el.innerHTML='';bkSig='';return}
+ el.style.display='';const sig=L.map(x=>x[0]).join();
+ if(sig!==bkSig||!el.querySelector('.bkrow')){bkSig=sig;
+  el.innerHTML=`<h3 style="margin-top:0">איפה לשים את הכסף</h3>`+L.map(([k,n,w,v])=>`<div class="bkrow"><div class="tline" style="border:0;padding:0"><span>${n} <span class="small">· ${w}</span></span><b id="bkV-${k}">${nis(v)}</b></div><div class="add"><label class="small" for="bk-${k}">הפרשנו</label><input type="number" inputmode="decimal" min="0" step="any" id="bk-${k}" data-bk="${k}" value="${esc(S.money['t_'+k]??'')}" placeholder="0"><span class="small" id="bkS-${k}">${bkStat(k,v)}</span></div></div>`).join('');}
+ else for(const [k,,,v] of L){$('bkV-'+k).textContent=nis(v);$('bkS-'+k).innerHTML=bkStat(k,v);$('bkV-'+k).dataset.v=v}
+ for(const [k,,,v] of L)$('bkV-'+k).dataset.v=v}
 function calc(){
  const m=k=>Math.max(0,+S.money[k]||0),M=+S.money.months||3.5,N=Math.ceil(M),blank=k=>String(S.money[k]??'').trim()==='';
  if($('mVal'))$('mVal').textContent=(M%1?M:Math.round(M))+' חודשים, עד '+new Date(2027,0,15+Math.round(M*30.4)).toLocaleDateString('he-IL',{day:'numeric',month:'long',...(M>=11.5?{year:'numeric'}:{})});
  if($('mLine')){let h='';for(let i=0;i<N;i++){const mid=i+.5,c=mid<=3.5?'var(--plum)':mid<=6?'var(--lav)':'var(--line)';h+=`<div style="flex:1;text-align:center;font-size:11px;color:var(--soft)"><div style="height:14px;border-radius:5px;background:${c}"></div>${MON(i)}</div>`}$('mLine').innerHTML=h}
  const baby=MBABY.reduce((t,[k])=>t+m(k),0);
  if($('mBabyT'))$('mBabyT').textContent=nis(baby)+' בחודש';
- if(blank('fixed')||blank('var')){$('mOut').innerHTML='<p class="small" style="margin:0">כדי לחשב צריך את ההוצאות הקבועות והמשתנות שלכם. ממלאים אותן למעלה.</p>';$('mTable').innerHTML='';return}
+ if(blank('fixed')||blank('var')){renderBk([]);$('mOut').innerHTML='<p class="small" style="margin:0">כדי לחשב צריך את ההוצאות הקבועות והמשתנות שלכם. ממלאים אותן למעלה.</p>';$('mTable').innerHTML='';return}
  const out0=m('fixed')+m('var')*(1+m('buffer')/100)+baby, inc0=m('elad')+m('kid')+m('points'), lump=m('dl')*(1-Math.min(100,m('tax'))/100)+m('grant');
  let bal=0,rows='',pI=-1;const B=[0,0,0];
  for(let i=0;i<N;i++){const d=new Date(2027,i,1),pens=i+.5>3.5;if(pens&&pI<0)pI=i;
@@ -547,7 +557,7 @@ function calc(){
  const gl=(t,out)=>{const g=out-inc0;return `<div class="tline"><span>${t}: ${g>0?'חסר':'נשאר'} מהמשכורת</span><b>${nis(Math.abs(g))}</b></div>`};
  h+=`<h3 style="margin-top:14px">כל חודש</h3>${tl('הבית צריך',out0,1)}${m('car')?tl('ועוד מס על הרכב',m('car')):''}${gl(pI>=0?'עד '+MON(pI-1):'בכל החופשה',out0+m('car'))}${pI>=0?gl('מ'+MON(pI)+', עם הפנסיה של מעין',out0+m('car')+m('pens')):''}`;
  const BK=[['עו"ש','ינואר'],['קרן כספית או פק"מ 3 חודשים','פברואר עד יוני'],['פק"מ חצי שנה','מיולי']];
- h+=`<h3 style="margin-top:14px">איפה לשים את הכסף</h3><div class="tline"><span>קרן כספית <span class="small">· קרן החירום, נזיל תמיד</span></span><b>${nis(emerg)}</b></div>`+B.map((v,i)=>v?`<div class="tline"><span>${BK[i][0]} <span class="small">· ${BK[i][1]}</span></span><b>${nis(v)}</b></div>`:'').join('');
+ renderBk([...(emerg?[['em','קרן כספית','קרן החירום, נזיל תמיד',emerg]]:[]),...B.map((v,i)=>v?['b'+i,BK[i][0],BK[i][1],Math.round(v)]:null).filter(Boolean)]);
  $('mOut').innerHTML=h;
 }
 
@@ -683,6 +693,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.tour){S.tour[d.tour]=t.value;save();return}
  if(d.money){S.money[d.money]=t.value;save();calc();return}
  if(t.id==='mRange'){S.money.months=+t.value;save();calc();return}
+ if(d.bk){S.money['t_'+d.bk]=t.value;save();const v=+$('bkV-'+d.bk).dataset.v;$('bkS-'+d.bk).innerHTML=bkStat(d.bk,v);return}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input[type=text]'),v=inp?.value.trim();
  if(f.dataset.add){if(!v)return;(S.extra[f.dataset.add]=S.extra[f.dataset.add]||[]).push({k:newk(),n:v});S.open=f.dataset.add;save();rerender();return}
