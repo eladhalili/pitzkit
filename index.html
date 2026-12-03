@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#e8e0f2">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{if((/github\.io$/.test(location.hostname)||/synctest/.test(location.search))&&!localStorage.getItem("pitzkit-authed"))document.documentElement.classList.add("locked")}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>פיצקית</title>
@@ -116,6 +117,8 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 4px 18px #0003;max-width:92vw}.toast button{background:none;border:0;color:#e2d8f2;font-weight:700;text-decoration:underline;min-height:36px;cursor:pointer}
 .tline .mini{padding:0 4px}
 .card>.item:first-child{border-top:0;padding-top:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.hero h1,.hero p{grid-column:1}.hero h1{font-size:clamp(21px,6.2vw,30px);line-height:1.15}.ring{grid-column:2;grid-row:1/span 2;position:relative;width:112px;height:112px}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10}.ring .rt{stroke:var(--lav2)}.ring .rv{stroke:var(--sage);stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:314.16;transition:stroke-dashoffset .8s ease}@media(prefers-reduced-motion:reduce){.ring .rv{transition:none}}.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.rc b{font-family:'Varela Round',sans-serif;font-size:24px;color:var(--ink)}.rc span{font-size:12px;color:var(--soft);line-height:1.2}
+#gate{display:none}html.locked #gate{display:flex;position:fixed;inset:0;z-index:100;background:var(--bg);align-items:center;justify-content:center;padding:24px}html.locked body{overflow:hidden}
 .hidden-list{font-size:14px;color:var(--soft);padding:6px 0}
 .foot{font-size:13px;color:var(--soft);text-align:center;margin-top:18px}
 @media(max-width:380px){.grid2{grid-template-columns:1fr}}
@@ -129,11 +132,12 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button class="callbtn" id="openCalls" aria-label="אנשי קשר חשובים"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>
   </div>
 
+  <div id="gate"><div class="card" style="max-width:360px;width:100%;text-align:center"><h1 style="margin-top:0">פיצקית</h1><p id="gateMsg">כדי להיכנס, מתחברים עם חשבון הגוגל.</p><button class="btn" id="gateIn" style="width:100%;min-height:52px">כניסה עם גוגל</button></div></div>
   <section class="view on" id="v-home">
     <div class="card hero">
       <h1 id="hTitle">שבוע</h1>
       <p id="hSub">תאריך משוער: 15 בינואר 2027</p>
-      <div class="prow"><b>כמה כבר הכנתם</b><span id="pAll">0%</span><div class="bar"><i id="bAll"></i></div></div>
+      <div class="ring" aria-label="כמה כבר הכנתם"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="rt"/><circle cx="60" cy="60" r="50" class="rv" id="rAll"/></svg><div class="rc"><b id="pAll">0%</b><span>כבר הכנתם</span></div></div>
     </div>
     <div class="card">
       <h2>מה על הפרק</h2>
@@ -307,7 +311,7 @@ mind:[
  {id:'m4',info:1,t:'מה עוזר',items:[['לבקש עזרה מעשית: קניות, כביסה, אוכל','באלון שבות זה כבר מסודר'],['הליכה קצרה כל יום','כשמרגישים מוכנים'],['תרגילי רצפת אגן עדינים','עוזרים לכאב ולנפיחות בימים הראשונים'],['לישון כשפיצקית ישנה','']]},
  {id:'m5',info:1,t:'לפני הלידה: פחד מהלידה',items:[['לדבר על זה עם מיה','היא מכירה את מעין, וזה יתרון גדול'],['בוולפסון יש פגישה אישית עם מיילדת','לפי בית החולים, בדיוק בשביל חששות ושאלות']],text:'פחד לפני לידה ראשונה הוא טבעי. ככל שיודעים מה הולך לקרות, הוא בדרך כלל קטן.'}],
 dad:[
- {id:'d1',t:'בזמן הלידה',items:[['להכיר את התיק ולדעת איפה כל דבר','לרוב אתה זה ששולף'],['לתזמן צירים עם השעון באפליקציה',''],['לדבר בשם מעין מול הצוות כשהיא לא יכולה','מה היא רוצה, מה מפחיד אותה'],['לדאוג לשתייה, לנשנושים ולמטענים','']]},
+ {id:'d1',t:'בזמן הלידה',items:[['להכיר את התיק ולדעת איפה כל דבר','לרוב אתה זה ששולף'],['לתזמן צירים עם השעון באפליקציה',''],['לדבר בשם מעין מול הצוות כשהיא לא יכולה','מה היא רוצה, מה מפחיד אותה'],['לדאוג לשתייה, לנשנושים ולמטענים',''],['לצפות בסרטון "בן זוג בלידה"','דולה מסבירה איך לעזור בזמן ציר, במידרג']]},
  {id:'d2',t:'בשבועות הראשונים',items:[['להחליף חיתולים, לרחוץ, להרדים','גם כשמעין מניקה יש המון מה לעשות'],['לסנן ביקורים ושיחות','ששניכם תנוחו'],['לבנות קשר עם פיצקית','מגע עור לעור, לשאת אותה, לדבר אליה']],text:'לפעמים אבות מרגישים בהתחלה כמו ההורה המשני, אבל לאבא יש תפקיד חשוב מהיום הראשון.'},
  {id:'d3',info:1,t:'לשמור גם על עצמך',items:[['עד 1 מכל 10 אבות חווים דיכאון אחרי לידה','הסיכון עולה כשגם בת הזוג מתמודדת'],['לפנות ל-3555* בשביל תמיכה נפשית במכבי','גם לגברים'],['לישון, לזוז, לאכול','נשמע בסיסי, אבל זה הדבר הראשון שנעלם']]},
  {id:'d4',t:'עבודה ומילואים',items:[['עד 5 ימי היעדרות אחרי יום הלידה','בלי הסכמת המעסיק. 3 הראשונים מימי החופשה, 2 מימי המחלה. יום הלידה עצמו נחשב יום מחלה'],['צו המילואים של סוף פברואר','לבדוק מול היחידה מה האפשרויות אחרי לידה'],['אפשר גם שבוע חופשת לידה ביחד עם מעין','עם דמי לידה, לפי תנאי הזכאות של ביטוח לאומי']]}]};
@@ -375,11 +379,22 @@ function renderList(name){
   const dn=vis.filter(r=>isDone(name,r.k)).length;
   const head=`<summary><h3>${esc(g.t)}${g.ev?E(g.ev[0],g.ev[1]):''}</h3>${vis.length?`<span class="small">${dn} מתוך ${vis.length}</span><div class="bar"><i style="width:${dn/vis.length*100}%"></i></div>`:''}</summary>`;
   if(g.info){const open=S.open===name+'.'+g.id||g.open;return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}><summary><h3>${esc(g.t)}</h3></summary><div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${rows.map(r=>`<div class="info"><b>${esc(r.n)}</b>${r.note?`<span class="note">${esc(r.note)}</span>`:''}</div>`).join('')}</div></details>`}
-  const body=vis.map(r=>name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note?`<span class="note">${esc(r.note)}</span>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
+  const body=vis.map(r=>name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note||LINKBY[r.n]?`<span class="note">${esc(r.note)}${r.note?'':' '}${lnk(r.n)}</span>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
   const open=S.open===name+'.'+g.id||g.open;
   return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}>${head}<div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${body}<form class="add" data-add="${name}.${g.id}"><input type="text" placeholder="להוסיף משלכם" aria-label="פריט חדש"><button class="btn ghost">הוספה</button></form></div></details>`}).join('')
   +(hidden.length?`<details class="grp"><summary><h3>הוסתרו (${hidden.length})</h3></summary><div class="items">${hidden.map(r=>`<div class="hidden-list">${esc(r.n)} <button class="mini" data-unhide="${r.k}">החזרה</button></div>`).join('')}</div></details>`:'');
 }
+const LINKBY={
+ 'לצפות בסרטון ההדרכה':['https://www.youtube.com/watch?v=GjCVXI1upwU','לסרטון'],
+ 'לצפות בסרטון של ה-NHS':['https://www.nhs.uk/conditions/pregnancy-and-baby/pregnancy-exercise/','לסרטון'],
+ 'סרטוני דולות במידרג על נשימות וצירים':['https://www.midrag.co.il/pages/02ws/Index/Video/10096','לסרטון הנשימות'],
+ 'מכבי: תוכן מפגשי קורס ההכנה ללידה':['https://www.maccabi4u.co.il/maccabi_circles/health-workshop/birth_prenatal_course/','לסיכומים'],
+ 'לרשום שם, אם כבר בחרתם':['https://www.gov.il/he/service/naming_baby','לרישום'],
+ 'רישום שם, אם לא נרשם בבית החולים':['https://www.gov.il/he/service/naming_baby','לרישום'],
+ 'רישום פיצקית למכבי':['https://www.maccabi4u.co.il/contact-us/join_maccabi/new_baby/','למכבי'],
+ 'לצרף אותה למכבי שלי או זהב':['https://www.maccabi4u.co.il/contact-us/join_maccabi/new_baby/','למכבי'],
+ 'לצפות בסרטון "בן זוג בלידה"':['https://www.midrag.co.il/Index/Video/16886','לסרטון']};
+const lnk=n=>{const l=LINKBY[n];return l?` · <a href="${l[0]}" target="_blank" rel="noopener">${l[1]}</a>`:''};
 const STN=['לא נקנה','הוזמן','הגיע','הותקן'];
 function shopRow(r){const s=S.status[r.k]||0;return `<div class="item${s>=2?' done':''}" style="grid-template-columns:minmax(0,1fr)"><div><span class="nm"><b>${esc(r.n)}</b></span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}
  <div class="stat">${STN.map((t,i)=>(i===3&&!/כיסא|עגלה/.test(r.n))?'':`<button class="${s===i?'on':''}" data-st="${r.k}" data-v="${i}">${t}</button>`).join('')}</div>
@@ -404,7 +419,7 @@ function renderHome(){
  const t=today(),b=S.birth?pd(S.birth):null;
  if(b&&t>=b){const d=Math.round((t-b)/DAY);$('hTitle').textContent=d===0?'פיצקית נולדה היום':`פיצקית בת ${d} ${d===1?'יום':'ימים'}`;$('hSub').textContent='נולדה ב-'+fmt(b)+'.'+b.getFullYear()}
  else{const g=Math.floor((t-LMP)/DAY);$('hTitle').textContent=`מעין בשבוע ${Math.floor(g/7)}+${g%7}`;$('hSub').textContent='תאריך משוער: 15 בינואר 2027'}
- const p=overall();$('pAll').textContent=p+'%';$('bAll').style.width=p+'%';
+ const p=overall();$('pAll').textContent=p+'%';$('rAll').style.strokeDashoffset=String(314.16*(1-p/100));
  const lim=new Date(t.getTime()+7*DAY);
  let ts=allTasks().filter(x=>!S.hide['task.'+x.id]&&!S.done['task.'+x.id]&&x.d&&(!(b&&t>=b)||x.after||x.mine)).sort((a,b)=>a.d-b.d);
  let near=ts.slice(0,3);
@@ -413,12 +428,13 @@ function renderHome(){
 }
 
 /* ---------- לוח משימות ---------- */
+const TLINK={t4:['https://www.maccabi4u.co.il/maccabi_circles/pregnancy-and-birth/pregnancy_birth/tests/gbs/','מכבי'],t23:['https://www.btl.gov.il/benefits/children/hisaholayeled/pages/default.aspx','ביטוח לאומי'],t24:['https://www.gov.il/he/service/nursery-registration','להרשמה']};
 const gcal=x=>{const a=x.d,b=new Date(a.getTime()+DAY),f=d=>iso(d).replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.n+' (פיצקית)')+'&dates='+f(a)+'/'+f(b)+'&details='+encodeURIComponent(x.note||'')};
 function renderTasks(){
  const t=today(),ts=allTasks(),hidden=ts.filter(x=>S.hide['task.'+x.id]),vis=ts.filter(x=>!S.hide['task.'+x.id]);
  const open=vis.filter(x=>!S.done['task.'+x.id]).sort((a,b)=>(a.d?a.d.getTime():9e15)-(b.d?b.d.getTime():9e15)),done=vis.filter(x=>S.done['task.'+x.id]);
  const when=x=>{if(!x.d)return 'בלי דד ליין';if(x.after&&!S.birth){const n=TASKS.find(q=>q[0]===x.id)[2];return n+' ימים אחרי הלידה'}return 'עד '+fmt(x.d)};
- const row=x=>{const late=x.d&&x.d<t&&!S.done['task.'+x.id];return `<div class="item${S.done['task.'+x.id]?' done':''}"><input type="checkbox" class="ck" id="tk-${x.id}" data-task="${x.id}" ${S.done['task.'+x.id]?'checked':''}><div><label for="tk-${x.id}" class="nm">${esc(x.n)}</label><span class="note"><span class="due${late?' late':''}">${when(x)}${late?', עבר':''}</span> · ${esc(x.who)}${x.note?' · '+esc(x.note):''}</span><div class="acts">${x.mine?`<button class="mini" data-tdel="${x.i}">מחיקה</button>`:`<button class="mini" data-hide="task.${x.id}">הסתרה</button>`}${x.d&&!S.done['task.'+x.id]&&!(x.after&&!S.birth)?` <a class="mini" target="_blank" rel="noopener" href="${gcal(x)}">ליומן</a>`:''}</div></div></div>`};
+ const row=x=>{const late=x.d&&x.d<t&&!S.done['task.'+x.id];return `<div class="item${S.done['task.'+x.id]?' done':''}"><input type="checkbox" class="ck" id="tk-${x.id}" data-task="${x.id}" ${S.done['task.'+x.id]?'checked':''}><div><label for="tk-${x.id}" class="nm">${esc(x.n)}</label><span class="note"><span class="due${late?' late':''}">${when(x)}${late?', עבר':''}</span> · ${esc(x.who)}${x.note?' · '+esc(x.note):''}${TLINK[x.id]?` · <a href="${TLINK[x.id][0]}" target="_blank" rel="noopener">${TLINK[x.id][1]}</a>`:''}</span><div class="acts">${x.mine?`<button class="mini" data-tdel="${x.i}">מחיקה</button>`:`<button class="mini" data-hide="task.${x.id}">הסתרה</button>`}${x.d&&!S.done['task.'+x.id]&&!(x.after&&!S.birth)?` <a class="mini" target="_blank" rel="noopener" href="${gcal(x)}">ליומן</a>`:''}</div></div></div>`};
  const A=open.filter(x=>!(x.after&&!S.birth)),B=open.filter(x=>x.after&&!S.birth);
  $('taskGroups').innerHTML=(open.length?'':'<div class="card"><p style="margin:0">הכול מסומן. כל הכבוד לכם.</p></div>')+(A.length?`<div class="card">${A.map(row).join('')}</div>`:'')+(B.length?`<h2 style="margin:18px 4px 8px">אחרי הלידה</h2><p class="intro" style="margin-top:0">כשתזינו תאריך לידה בסידורים אחרי הלידה, יופיעו כאן תאריכים.</p><div class="card">${B.map(row).join('')}</div>`:'')
  +(done.length?`<details class="grp" data-g="t.done"><summary><h3>בוצע (${done.length})</h3></summary><div class="items">${done.map(row).join('')}</div></details>`:'')
@@ -691,7 +707,7 @@ function unflat(tree){const o={};for(const K in tree||{}){const node=tree[K];
  if(ARR.has(K)){o[K]=Object.values(node).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean).sort((a,b)=>(a._i??0)-(b._i??0)||String(a.k??a.s).localeCompare(String(b.k??b.s))).map(x=>{const y={...x};delete y._i;return y});continue}
  o[K]={};for(const c in node)try{o[K][dec(c)]=JSON.parse(node[c])}catch(e){}}return o}
 function treeFromFlat(f){const t={};for(const p in f){const [a,b]=p.split('/');(t[a]=t[a]||{})[b]=f[p]}return t}
-let lastFlat={},dbRef=null,pushT=null,pendingRender=false;
+let denied=false,lastFlat={},dbRef=null,pushT=null,pendingRender=false;
 function pushNow(){if(!dbRef)return;const cur=flat(S),up={};for(const p in cur)if(cur[p]!==lastFlat[p])up[p]=cur[p];for(const p in lastFlat)if(!(p in cur))up[p]=null;lastFlat=cur;if(Object.keys(up).length)dbRef.update(up).catch(err=>syncStatus('שגיאה בשמירה לענן. השינוי נשמר בטלפון.'))}
 function applyRemote(tree){const f={};for(const K in tree||{})for(const c in tree[K])f[K+'/'+c]=tree[K][c];
  if(JSON.stringify(f)===JSON.stringify(lastFlat))return;
@@ -708,10 +724,10 @@ if(SYNC_ON)(async()=>{
  firebase.initializeApp(FB);const auth=firebase.auth(),db=firebase.database();
  auth.getRedirectResult().catch(()=>{});
  document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.id==='syncIn'){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(pr)}catch(err){if(/popup|operation-not-supported/i.test(err.code||''))auth.signInWithRedirect(pr);else syncStatus('הכניסה לא הצליחה. נסו שוב.')}}
-  if(t.id==='syncOut'){dbRef&&dbRef.off();dbRef=null;syncPush=null;await auth.signOut()}});
+  if(t.id==='syncIn'||t.id==='gateIn'){denied=false;const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(pr)}catch(err){if(/popup|operation-not-supported/i.test(err.code||''))auth.signInWithRedirect(pr);else syncStatus('הכניסה לא הצליחה. נסו שוב.')}}
+  if(t.id==='syncOut'){dbRef&&dbRef.off();dbRef=null;syncPush=null;try{localStorage.removeItem('pitzkit-authed')}catch(e){}await auth.signOut();document.documentElement.classList.add('locked')}});
  auth.onAuthStateChanged(async user=>{
-  if(!user){dbRef=null;syncPush=null;syncStatus();return}
+  if(!user){dbRef=null;syncPush=null;syncStatus();if(!denied&&$('gateMsg')&&document.documentElement.classList.contains('locked'))$('gateMsg').textContent='כדי להיכנס, מתחברים עם חשבון הגוגל.';return}
   const ref=db.ref('h/main');
   try{const snap=await ref.get();const tree=snap.val()||{};
    const remote={};for(const K in tree)for(const c in tree[K])remote[K+'/'+c]=tree[K][c];
@@ -721,8 +737,8 @@ if(SYNC_ON)(async()=>{
    lastFlat={};dbRef=ref;applyRemote(merged);lastFlat=flat(S);
    syncPush=()=>{clearTimeout(pushT);pushT=setTimeout(pushNow,400)};
    ref.on('value',s=>applyRemote(s.val()||{}),err=>syncStatus('אין הרשאה. החשבון הזה לא ברשימת המורשים.'));
-   syncStatus('',user);
-  }catch(err){syncStatus('החשבון '+user.email+' לא מורשה לגשת לנתונים של פיצקית.');dbRef=null}
+   syncStatus('',user);try{localStorage.setItem('pitzkit-authed','1')}catch(e){}document.documentElement.classList.remove('locked');
+  }catch(err){syncStatus('החשבון '+user.email+' לא מורשה לגשת לנתונים של פיצקית.');dbRef=null;if($('gateMsg')){denied=true;$('gateMsg').textContent='החשבון '+user.email+' לא מורשה. נסו חשבון אחר.';await auth.signOut()}}
  });
 })();
 }
