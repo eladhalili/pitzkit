@@ -100,6 +100,7 @@ textarea{min-height:80px;resize:vertical}
 .field{margin:10px 0}
 .field label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qty{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px;color:var(--soft)}.qty input{width:64px;min-height:38px;text-align:center}
 .bkrow{padding:10px 0;border-bottom:1px solid var(--line)}.bkrow:last-child{border-bottom:0}.bkrow .add{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;margin-top:6px}.bkrow input{flex:0 0 110px;width:110px;min-height:42px}.bkrow .add span{white-space:nowrap}.bkok{color:var(--sagei);font-weight:700}
 .mres{font-family:"Varela Round";font-size:30px;color:var(--plum);line-height:1.1}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -280,20 +281,20 @@ bag:[
   ['מטען לטלפון עם כבל ארוך','השקע לרוב רחוק מהמיטה'],['משקפיים או עדשות','אם צריך'],['תרופות קבועות','אם יש'],
   ['נשנושים','האוכל מגיע בשעות קבועות, הרעב לא'],['שתייה','',undefined,'8b'],['קשיות מתכופפות','קשה לשבת ולשתות בזמן צירים'],['בלונים',''],['שמן שקדים','לעיסוי'],['מגבת גדולה','כזו שלא נורא אם תלך לאיבוד']]},
  {id:'ward',t:'למחלקת היולדות',items:[
-  ['תחתונים סופגים חד פעמיים','אמהות רבות קוראות להם המצאת המאה'],
-  ['חולצה או פיג׳מה עם פתח קדמי','נוח להנקה'],['2 עד 3 חזיות הנקה',''],['רפידות הנקה','',undefined,'2b'],
+  ['5 תחתונים סופגים חד פעמיים','אמהות רבות קוראות להם המצאת המאה',undefined,undefined,5],
+  ['חולצה או פיג׳מה עם פתח קדמי','נוח להנקה'],['2 עד 3 חזיות הנקה','',undefined,undefined,3],['רפידות הנקה','',undefined,'2b'],
   ['כלי רחצה קטנים',''],['מברשת ומשחת שיניים','',undefined,'3b'],['שקית לכביסה',''],
   ['בגדים ליציאה, רצוי בגדי הריון','הבטן לא נעלמת מיד, וזה בסדר גמור']]},
  {id:'baby',t:'לפיצקית',items:[
-  ['בגד גוף ליציאה','בשקית סגורה בראש התיק'],['אוברול ליציאה','',undefined,'0b'],['כובע ליציאה','',undefined,'0c'],['שמיכה דקה לדרך הביתה',''],['כיסא בטיחות מותקן ברכב','בלעדיו לא יוצאים מבית החולים'],['6 עד 8 חיתולים ניובורן','לפי NCT. כדאי לשאול בסיור אם המחלקה מספקת']]},
+  ['בגד גוף ליציאה','בשקית סגורה בראש התיק'],['אוברול ליציאה','',undefined,'0b'],['כובע ליציאה','',undefined,'0c'],['שמיכה דקה לדרך הביתה',''],['כיסא בטיחות מותקן ברכב','בלעדיו לא יוצאים מבית החולים'],['6 עד 8 חיתולים ניובורן','לפי NCT. כדאי לשאול בסיור אם המחלקה מספקת',undefined,undefined,8]]},
  {id:'dad',t:'לאלעד',items:[['בגדים להחלפה','אפשר שתישארו כמה ימים'],['כלי רחצה','',undefined,'0b'],['נשנושים',''],['סוללה ניידת','']]}],
 shop:[
  {id:'car',t:'עגלה וכיסא בטיחות',open:1,items:[['כיסא בטיחות ראשי','הכיוון: Joie i-Pivot 360, לנסות ברכב לפני קנייה'],['עגלה','ספורט ליין פולד, עם סל השכיבה המתקפל']]},
- {id:'sleep',t:'שינה',items:[['עריסה','יש',2],['מזרן חדש לעריסה','גוף שינה בטוחה בבריטניה ממליץ על מזרן חדש לכל תינוק'],['2 עד 3 סדינים מותאמים','הוזמנו משיין',1],['שק שינה או שמיכה דקה','במיטה רק סדין ושמיכה, בלי כריות, בובות ומגני ראש'],['מגן מזרן עמיד למים','']]},
- {id:'clothes',t:'בגדים, מידות ניובורן ו-0 עד 3',items:[['6 עד 8 בגדי גוף מעטפת','נוח יותר להלביש מבגד שנכנס דרך הראש'],['6 עד 8 רגליות',''],['2 עד 3 אוברולים חמים','לידה בחורף'],['3 עד 4 זוגות גרביים',''],['כובע כותנה','']]},
- {id:'diaper',t:'החתלה',items:[['חיתולים ניובורן','2 עד 3 חבילות להתחלה, עוברים מידה מהר'],['חיתולים מידה 1','',undefined,'0b'],['מגבונים בלי אלכוהול',''],['משחת החתלה',''],['חיתולי טטרה','לכל מטרה'],['שידת החתלה','יש',2]]},
- {id:'bath',t:'רחצה וטיפול',items:[['אמבטיה',''],['2 מגבות רכות',''],['סבון עדין','בלי בישום'],['שמפו עדין','בלי בישום',undefined,'2b'],['מדחום דיגיטלי',''],['מספריים או פצירה לציפורניים','']]},
- {id:'feed',t:'האכלה והנקה',items:[['2 עד 3 חזיות הנקה',''],['רפידות הנקה','',undefined,'0b'],['משחה לפטמות','לארוז בתיק לבית החולים, הכאב מתחיל כבר במחלקה'],['כרית הנקה',''],['2 בקבוקים ופטמות','לגיבוי, גם כשמניקים'],['קופסה קטנה של תמ״ל לגיבוי','לפי ההחלטה שלכם'],['מברשת לבקבוקים','רק לבקבוקים, לפי NHS'],['סטריליזטור, או סיר לרתיחה','לפי NHS מעקרים עד גיל שנה. ברתיחה: 10 דקות מתחת למים. מדיח לא מעקר',undefined,'5b']]},
+ {id:'sleep',t:'שינה',items:[['עריסה','יש',2],['מזרן חדש לעריסה','גוף שינה בטוחה בבריטניה ממליץ על מזרן חדש לכל תינוק'],['2 עד 3 סדינים מותאמים','הוזמנו משיין',1,undefined,3],['שק שינה או שמיכה דקה','במיטה רק סדין ושמיכה, בלי כריות, בובות ומגני ראש'],['מגן מזרן עמיד למים','']]},
+ {id:'clothes',t:'בגדים, מידות ניובורן ו-0 עד 3',items:[['6 עד 8 בגדי גוף מעטפת','נוח יותר להלביש מבגד שנכנס דרך הראש',undefined,undefined,8],['6 עד 8 רגליות','',undefined,undefined,8],['2 עד 3 אוברולים חמים','לידה בחורף',undefined,undefined,3],['3 עד 4 זוגות גרביים','',undefined,undefined,4],['2 כובעי כותנה','',undefined,undefined,2]]},
+ {id:'diaper',t:'החתלה',items:[['2 חבילות חיתולים ניובורן','עוברים מידה מהר',undefined,undefined,2],['חיתולים מידה 1','',undefined,'0b'],['מגבונים בלי אלכוהול',''],['משחת החתלה',''],['3 חיתולי טטרה','לכל מטרה',undefined,undefined,3],['שידת החתלה','יש',2]]},
+ {id:'bath',t:'רחצה וטיפול',items:[['אמבטיה',''],['2 מגבות רכות','',undefined,undefined,2],['סבון עדין','בלי בישום'],['שמפו עדין','בלי בישום',undefined,'2b'],['מדחום דיגיטלי',''],['מספריים או פצירה לציפורניים','']]},
+ {id:'feed',t:'האכלה והנקה',items:[['2 עד 3 חזיות הנקה','',undefined,undefined,3],['רפידות הנקה','',undefined,'0b'],['משחה לפטמות','לארוז בתיק לבית החולים, הכאב מתחיל כבר במחלקה'],['כרית הנקה',''],['2 בקבוקים ופטמות','לגיבוי, גם כשמניקים',undefined,undefined,2],['קופסה קטנה של תמ״ל לגיבוי','לפי ההחלטה שלכם'],['מברשת לבקבוקים','רק לבקבוקים, לפי NHS'],['סטריליזטור, או סיר לרתיחה','לפי NHS מעקרים עד גיל שנה. ברתיחה: 10 דקות מתחת למים. מדיח לא מעקר',undefined,'5b']]},
  {id:'mom',t:'למעין אחרי הלידה',items:[['תחתונים חד פעמיים','מלאי לבית'],['פדים גדולים','בבית החולים נותנים, בבית צריך']]}],
 prep:[
  {id:'p1',t:'עיסוי פרינאום',ev:['g','ביסוס טוב'],items:[['להתחיל משבוע 34, כלומר כבר עכשיו','שלוש עד ארבע פעמים בשבוע, 3 עד 5 דקות. גם פעם או פעמיים בשבוע עשוי לעזור'],['שמן בלי בישום','זית, שקדים מתוק או חמניות. לא שמן תינוקות ולא וזלין'],['לצפות בסרטון ההדרכה','זה שבית החולים בקיימברידג׳ ממליץ עליו, קישור במקורות למטה']],text:'כמה מחקרים מצאו שעיסוי מהשבוע ה-34 מוריד את הסיכוי לחתך ולקרעים שצריכים תפרים, במיוחד בלידה ראשונה. לא מעסים כשיש דלקת בנרתיק, ואם כואב עוצרים.'},
@@ -379,13 +380,13 @@ function renderList(name){
  const box=$('L-'+name);if(!box)return;
  const hidden=[];
  box.innerHTML=(name==='shop'||name==='bag'?`<div style="text-align:start;margin:0 4px 8px"><button class="mini" data-share="${name}">${name==='shop'?'לשלוח בוואטסאפ מה עוד לא נקנה':'לשלוח בוואטסאפ מה עוד לא ארוז'}</button></div>`:'')+LISTS[name].map(g=>{
-  const rows=[...g.items.map((it,i)=>({k:name+'.'+g.id+'.'+g.keys[i],n:it[0],note:it[1],st:it[2]})),...(S.extra[name+'.'+g.id]||[]).map(x=>({k:name+'.'+g.id+'.x'+x.k,n:x.n,note:'',mine:x.k}))];
+  const rows=[...g.items.map((it,i)=>({k:name+'.'+g.id+'.'+g.keys[i],n:it[0],note:it[1],st:it[2],q:it[4]})),...(S.extra[name+'.'+g.id]||[]).map(x=>({k:name+'.'+g.id+'.x'+x.k,n:x.n,note:'',mine:x.k}))];
   rows.forEach(r=>{if(r.st!==undefined&&S.status[r.k]===undefined)S.status[r.k]=r.st;if(r.st===3&&name!=='shop'&&S.done[r.k]===undefined)S.done[r.k]=true});
   const vis=rows.filter(r=>{if(S.hide[r.k]){hidden.push(r);return false}return true});
   const dn=vis.filter(r=>isDone(name,r.k)).length;
   const head=`<summary><h3>${esc(g.t)}${g.ev?E(g.ev[0],g.ev[1]):''}</h3>${vis.length?`<span class="small">${dn} מתוך ${vis.length}</span><div class="bar"><i style="width:${dn/vis.length*100}%"></i></div>`:''}</summary>`;
   if(g.info){const open=S.open===name+'.'+g.id||g.open;return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}><summary><h3>${esc(g.t)}</h3></summary><div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${rows.map(r=>`<div class="info"><b>${esc(r.n)}</b>${r.note?`<span class="note">${esc(r.note)}</span>`:''}</div>`).join('')}</div></details>`}
-  const body=vis.map(r=>name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note||LINKBY[r.n]?`<span class="note">${esc(r.note)}${r.note?'':' '}${lnk(r.n)}</span>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
+  const body=vis.map(r=>name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note||LINKBY[r.n]?`<span class="note">${esc(r.note)}${r.note?'':' '}${lnk(r.n)}</span>`:''}${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
   const open=S.open===name+'.'+g.id||g.open;
   return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}>${head}<div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${body}<form class="add" data-add="${name}.${g.id}"><input type="text" placeholder="להוסיף משלכם" aria-label="פריט חדש"><button class="btn ghost">הוספה</button></form></div></details>`}).join('')
   +(hidden.length?`<details class="grp"><summary><h3>הוסתרו (${hidden.length})</h3></summary><div class="items">${hidden.map(r=>`<div class="hidden-list">${esc(r.n)} <button class="mini" data-unhide="${r.k}">החזרה</button></div>`).join('')}</div></details>`:'');
@@ -403,6 +404,7 @@ const LINKBY={
 const lnk=n=>{const l=LINKBY[n];return l?` · <a href="${l[0]}" target="_blank" rel="noopener">${l[1]}</a>`:''};
 const STN=['לא נקנה','הוזמן','הגיע','הותקן'];
 function shopRow(r){const s=S.status[r.k]||0;return `<div class="item${s>=2?' done':''}" style="grid-template-columns:minmax(0,1fr)"><div><span class="nm"><b>${esc(r.n)}</b></span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}
+ ${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}
  <div class="stat">${STN.map((t,i)=>(i===3&&!/כיסא|עגלה/.test(r.n))?'':`<button class="${s===i?'on':''}" data-st="${r.k}" data-v="${i}">${t}</button>`).join('')}</div>
  ${s>=1?`<div class="price">מחיר <input type="number" inputmode="numeric" min="0" data-price="${r.k}" value="${S.price[r.k]??''}" aria-label="מחיר"> ₪</div>`:''}
  <div class="acts">${r.mine!==undefined?`<button class="mini" data-del="shop.${r.k.split('.')[1]}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`}
@@ -688,10 +690,12 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.task){S.done['task.'+d.task]=t.checked;save();rerender();return}
  if(d.appt){const a=S.appts.find(x=>x.k===d.appt);if(a)a.done=t.checked;save();renderMed();return}
  if(t.id==='hSel'){S.hospital=t.value;save();renderHosp();return}
+ if(d.qty){const n=Math.max(0,Math.floor(+t.value||0)),q=+d.q;S.qty[d.qty]=n||'';t.value=n||'';if(q&&n>=q){if(d.qty.startsWith('shop.')){if((S.status[d.qty]||0)<2)S.status[d.qty]=2}else S.done[d.qty]=true}S.open=t.closest('details')?.dataset.g;save();rerender();return}
  if(d.price){const v=Math.max(0,+t.value||0);S.price[d.price]=v||'';t.value=v||'';save();shopSum();return}
  if(d.cp){const c=S.calls.find(x=>x.k===d.cp);if(c)c.p=t.value.trim();save();renderCalls();return}
 });
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.qty){S.qty[d.qty]=t.value;save();return}
  if(d.med){S.med[d.med]=t.value;save();return}
  if(d.tour){S.tour[d.tour]=t.value;save();return}
  if(d.money){S.money[d.money]=t.value;save();calc();return}
@@ -707,7 +711,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f
 window.addEventListener('hashchange',()=>{if(cur()!==shown)go(cur())});window.addEventListener('popstate',()=>{if(cur()!==shown)go(cur())});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS'||!d.open)return;for(const o of d.parentElement.children)if(o!==d&&o.tagName==='DETAILS'&&o.open)o.open=false},true);
 function applyDefaults(){
- for(const k of ['done','hide','extra','status','price','med','money','tour'])S[k]=S[k]||{};
+ for(const k of ['done','hide','extra','status','price','med','money','tour','qty'])S[k]=S[k]||{};
  for(const k of ['tasks','appts','ctx','journal','calls','blog','kicks'])S[k]=S[k]||[];
  for(const name of Object.keys(LISTS))for(const g of LISTS[name])g.items.forEach((it,i)=>{const k=name+'.'+g.id+'.'+g.keys[i];if(it[2]!==undefined){if(name==='shop'){if(S.status[k]===undefined)S.status[k]=it[2]}else if(S.done[k]===undefined)S.done[k]=true}});
  if(!S.splitv){for(const nk in SPLIT){const ok=SPLIT[nk];for(const f of ['done','status','hide'])if(S[f][ok]!==undefined&&S[f][nk]===undefined)S[f][nk]=S[f][ok]}S.splitv=1}
