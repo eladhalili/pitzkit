@@ -76,6 +76,7 @@ summary .bar{grid-column:1/-1;height:5px}
 input[type=text],input[type=number],input[type=date],input[type=tel],select,textarea{font:16px "Assistant";padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
 textarea{min-height:80px;resize:vertical}
 .add input[type=text]{flex:1 1 160px;width:auto}
+.add input.qn{flex:0 0 76px;width:76px}
 .add input[type=date]{flex:0 1 150px;width:auto}
 .add select{flex:0 1 110px;width:auto}
 .btn{border:0;cursor:pointer;background:var(--plum);color:var(--card);padding:10px 16px;border-radius:12px;font-weight:600;min-height:44px}
@@ -380,15 +381,15 @@ function renderList(name){
  const box=$('L-'+name);if(!box)return;
  const hidden=[];
  box.innerHTML=(name==='shop'||name==='bag'?`<div style="text-align:start;margin:0 4px 8px"><button class="mini" data-share="${name}">${name==='shop'?'לשלוח בוואטסאפ מה עוד לא נקנה':'לשלוח בוואטסאפ מה עוד לא ארוז'}</button></div>`:'')+LISTS[name].map(g=>{
-  const rows=[...g.items.map((it,i)=>({k:name+'.'+g.id+'.'+g.keys[i],n:it[0],note:it[1],st:it[2],q:it[4]})),...(S.extra[name+'.'+g.id]||[]).map(x=>({k:name+'.'+g.id+'.x'+x.k,n:x.n,note:'',mine:x.k}))];
+  const rows=[...g.items.map((it,i)=>({k:name+'.'+g.id+'.'+g.keys[i],n:it[0],note:it[1],st:it[2],q:it[4]})),...(S.extra[name+'.'+g.id]||[]).map(x=>({k:name+'.'+g.id+'.x'+x.k,n:x.n,note:'',mine:x.k,q:x.q}))];
   rows.forEach(r=>{if(r.st!==undefined&&S.status[r.k]===undefined)S.status[r.k]=r.st;if(r.st===3&&name!=='shop'&&S.done[r.k]===undefined)S.done[r.k]=true});
   const vis=rows.filter(r=>{if(S.hide[r.k]){hidden.push(r);return false}return true});
   const dn=vis.filter(r=>isDone(name,r.k)).length;
   const head=`<summary><h3>${esc(g.t)}${g.ev?E(g.ev[0],g.ev[1]):''}</h3>${vis.length?`<span class="small">${dn} מתוך ${vis.length}</span><div class="bar"><i style="width:${dn/vis.length*100}%"></i></div>`:''}</summary>`;
   if(g.info){const open=S.open===name+'.'+g.id||g.open;return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}><summary><h3>${esc(g.t)}</h3></summary><div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${rows.map(r=>`<div class="info"><b>${esc(r.n)}</b>${r.note?`<span class="note">${esc(r.note)}</span>`:''}</div>`).join('')}</div></details>`}
-  const body=vis.map(r=>name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note||LINKBY[r.n]?`<span class="note">${esc(r.note)}${r.note?'':' '}${lnk(r.n)}</span>`:''}${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
+  const body=vis.map(r=>r.k===editK?editRow(r,name+'.'+g.id):name==='shop'?shopRow(r):`<div class="item${S.done[r.k]?' done':''}"><input type="checkbox" class="ck" id="c-${r.k}" data-k="${r.k}" ${S.done[r.k]?'checked':''}><div><label for="c-${r.k}" class="nm">${esc(r.n)}</label>${r.note||LINKBY[r.n]?`<span class="note">${esc(r.note)}${r.note?'':' '}${lnk(r.n)}</span>`:''}${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}<div class="acts">${r.mine!==undefined?`<button class="mini" data-del="${name}.${g.id}" data-x="${r.mine}">מחיקה</button> <button class="mini" data-ed="${r.k}" data-eg="${name}.${g.id}">עריכה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`).join('');
   const open=S.open===name+'.'+g.id||g.open;
-  return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}>${head}<div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${body}<form class="add" data-add="${name}.${g.id}"><input type="text" placeholder="להוסיף משלכם" aria-label="פריט חדש"><button class="btn ghost">הוספה</button></form></div></details>`}).join('')
+  return `<details class="grp" data-g="${name}.${g.id}" ${open?'open':''}>${head}<div class="items">${g.text?`<p style="margin:0 0 6px">${esc(g.text)}</p>`:''}${body}<form class="add" data-add="${name}.${g.id}"><input type="text" placeholder="להוסיף משלכם" aria-label="פריט חדש"><input type="number" class="qn" inputmode="numeric" min="1" placeholder="כמה" aria-label="כמה צריך, לא חובה"><button class="btn ghost">הוספה</button></form></div></details>`}).join('')
   +(hidden.length?`<details class="grp"><summary><h3>הוסתרו (${hidden.length})</h3></summary><div class="items">${hidden.map(r=>`<div class="hidden-list">${esc(r.n)} <button class="mini" data-unhide="${r.k}">החזרה</button></div>`).join('')}</div></details>`:'');
 }
 const LINKBY={
@@ -403,11 +404,13 @@ const LINKBY={
  'לצפות בסרטון "בן זוג בלידה"':['https://www.midrag.co.il/Index/Video/16886','לסרטון']};
 const lnk=n=>{const l=LINKBY[n];return l?` · <a href="${l[0]}" target="_blank" rel="noopener">${l[1]}</a>`:''};
 const STN=['לא נקנה','הוזמן','הגיע','הותקן'];
+let editK=null;
+function editRow(r,gk){return `<form class="add item" data-efrm="${gk}" data-x="${r.mine}" style="display:flex;flex-wrap:wrap"><input type="text" value="${esc(r.n)}" aria-label="שם הפריט"><input type="number" class="qn" inputmode="numeric" min="1" placeholder="כמה" aria-label="כמה צריך" value="${r.q??''}"><button class="btn">שמירה</button><button type="button" class="btn ghost" data-ecancel="1">ביטול</button></form>`}
 function shopRow(r){const s=S.status[r.k]||0;return `<div class="item${s>=2?' done':''}" style="grid-template-columns:minmax(0,1fr)"><div><span class="nm"><b>${esc(r.n)}</b></span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}
  ${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}
  <div class="stat">${STN.map((t,i)=>(i===3&&!/כיסא|עגלה/.test(r.n))?'':`<button class="${s===i?'on':''}" data-st="${r.k}" data-v="${i}">${t}</button>`).join('')}</div>
  ${s>=1?`<div class="price">מחיר <input type="number" inputmode="numeric" min="0" data-price="${r.k}" value="${S.price[r.k]??''}" aria-label="מחיר"> ₪</div>`:''}
- <div class="acts">${r.mine!==undefined?`<button class="mini" data-del="shop.${r.k.split('.')[1]}" data-x="${r.mine}">מחיקה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`}
+ <div class="acts">${r.mine!==undefined?`<button class="mini" data-del="shop.${r.k.split('.')[1]}" data-x="${r.mine}">מחיקה</button> <button class="mini" data-ed="${r.k}" data-eg="shop.${r.k.split('.')[1]}">עריכה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button>`}</div></div></div>`}
 function shopSum(){let s=0;for(const k of listKeys('shop'))if((S.status[k]||0)>=1)s+=+S.price[k]||0;$('shopSum').textContent=nis(s)}
 
 /* ---------- בית ---------- */
@@ -653,6 +656,8 @@ const newk=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 document.addEventListener('click',async e=>{
  const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
  if(d.go){nav(d.go);return}
+ if(d.ed){editK=d.ed;S.open=d.eg;rerender();const f=document.querySelector('[data-efrm] input[type=text]');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
+ if(d.ecancel){editK=null;rerender();return}
  if(d.hide){const sn=snap();S.hide[d.hide]=1;save();rerender();toast('הוסתר',sn);return}
  if(d.log||d.lend||d.lswap){logAct(d);return}
  if(d.cdel!==undefined){const sn=snap();S.ctx.splice(+d.cdel,1);save();renderTimer();toast('הציר נמחק',sn);return}
@@ -703,7 +708,9 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.bk){S.money['t_'+d.bk]=t.value;save();const v=+$('bkV-'+d.bk).dataset.v;$('bkS-'+d.bk).innerHTML=bkStat(d.bk,v);return}
 });
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input[type=text]'),v=inp?.value.trim();
- if(f.dataset.add){if(!v)return;(S.extra[f.dataset.add]=S.extra[f.dataset.add]||[]).push({k:newk(),n:v});S.open=f.dataset.add;save();rerender();return}
+ const qv=Math.floor(+(f.querySelector('.qn')?.value)||0);
+ if(f.dataset.add){if(!v)return;(S.extra[f.dataset.add]=S.extra[f.dataset.add]||[]).push(qv>0?{k:newk(),n:v,q:qv}:{k:newk(),n:v});S.open=f.dataset.add;save();rerender();return}
+ if(f.dataset.efrm){const gk=f.dataset.efrm,it=(S.extra[gk]||[]).find(x=>x.k===f.dataset.x);if(it&&v){it.n=v;if(qv>0)it.q=qv;else delete it.q;const k=gk+'.x'+it.k;if(it.q&&+S.qty[k]>=it.q){if(gk.startsWith('shop.')){if((S.status[k]||0)<2)S.status[k]=2}else S.done[k]=true}}editK=null;S.open=gk;save();rerender();return}
  if(f.id==='taskAdd'){if(!v)return;S.tasks.push({k:newk(),n:v,d:f.querySelector('input[type=date]').value,who:f.querySelector('select').value});save();rerender();f.reset();return}
  if(f.id==='apptAdd'){if(!v)return;S.appts.push({k:newk(),n:v,d:f.querySelector('input[type=date]').value,done:false});save();renderMed();return}
  if(f.id==='callAdd'){const tel=f.querySelector('input[type=tel]').value.trim();if(!v)return;S.calls.push({k:newk(),n:v,p:tel,h:''});save();renderCalls();return}
