@@ -834,7 +834,7 @@ renderSrc();go(cur());
 /* ---------- סנכרון בין הטלפונים (Firebase) ---------- */
 const SYNC_ON=/github\.io$/.test(location.hostname)||new URLSearchParams(location.search).has('synctest');
 const FB={apiKey:"AIzaSyD8fjPAXftbkRmOhbA-WG7KO7M8mnHH7V0",authDomain:"pitzkit-af8e2.firebaseapp.com",databaseURL:"https://pitzkit-af8e2-default-rtdb.europe-west1.firebasedatabase.app",projectId:"pitzkit-af8e2",storageBucket:"pitzkit-af8e2.firebasestorage.app",messagingSenderId:"938472162972",appId:"1:938472162972:web:c2dd620c3d079d385c0f59"};
-const VAPID='';
+const VAPID='BDFtj-m6GT9V-iPg90Sp9vdTVPR-wHEfrmXfgrcmH1OMfPmv14wkL9-JYjTiplBtvS2zpGxp-4VHc2mcD4Jj12s';
 let extDb=null,lastAlerts='';
 function computeAlerts(){const out=[];for(const key in S.rem){const r=S.rem[key];if(!r||r.off)continue;if(r.ty==='once'&&remDone(key))continue;out.push({id:key,t:remLabel(key)||r.t||'',ty:r.ty,d:r.d||'',h:r.h,days:r.days||[],u:r.u||'',to:r.to||'both'})}return out}
 function syncAlerts(){if(!extDb)return;const a=JSON.stringify(computeAlerts());if(a!==lastAlerts){lastAlerts=a;extDb.ref('h/alerts').set(a).catch(()=>{lastAlerts=''})}}
