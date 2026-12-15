@@ -386,8 +386,9 @@ const TASKS=[
  ['t26','לתכנן את המעבר, החוזה נגמר ביוני','2027-04-01','שניכם'],
  ['t27','לבדוק העברת נקודת זיכוי של מעין ל-2028','2027-12-01','מעין','טופס 116ד. כדאי אם ההכנסה ב-2027 נמוכה']];
 const taskDate=t=>typeof t[2]==='number'?new Date(birth().getTime()+t[2]*DAY):pd(t[2]);
-const allTasks=()=>[...TASKS.map(t=>({id:t[0],n:t[1],d:taskDate(t),who:t[3],note:t[4]||'',after:typeof t[2]==='number',mine:false})),
- ...S.tasks.map((t,i)=>({id:'u'+t.k,n:t.n,d:t.d?pd(t.d):null,who:t.who,note:'',after:false,mine:true,i}))];
+const tOv=(x)=>{const o=S.ted&&S.ted[x.id];if(!o)return x;return Object.assign(x,{n:o.n||x.n,note:o.note!==undefined?o.note:x.note,d:o.d?pd(o.d):x.d,edited:1})};
+const allTasks=()=>[...TASKS.map(t=>tOv({id:t[0],n:t[1],d:taskDate(t),who:t[3],note:t[4]||'',after:typeof t[2]==='number',mine:false})),
+ ...S.tasks.map((t,i)=>({id:'u'+t.k,n:t.n,d:t.d?pd(t.d):null,who:t.who,note:t.note||'',after:false,mine:true,i}))];
 
 /* ---------- חישובי התקדמות ---------- */
 function listKeys(name){const out=[];for(const g of LISTS[name]){if(g.info)continue;g.items.forEach((it,i)=>out.push(name+'.'+g.id+'.'+g.keys[i]));(S.extra[name+'.'+g.id]||[]).forEach((x,i)=>out.push(name+'.'+g.id+'.x'+x.k))}return out.filter(k=>!S.hide[k]&&!(name==='bag'&&lmOf(k)))}
@@ -428,7 +429,7 @@ const LINKBY={
  'לצרף אותה למכבי שלי או זהב':['https://www.maccabi4u.co.il/contact-us/join_maccabi/new_baby/','למכבי'],
  'לצפות בסרטון "בן זוג בלידה"':['https://www.midrag.co.il/Index/Video/16886','לסרטון']};
 const lnk=n=>{const l=LINKBY[n];return l?` · <a href="${l[0]}" target="_blank" rel="noopener">${l[1]}</a>`:''};
-const STN=['לא נקנה','הוזמן','הגיע','הותקן'];
+const STN=['לא נקנה','נקנה','הגיע','הותקן'];
 let editK=null;
 const LMDEF=new Set(['bag.labor.5','bag.labor.6','bag.labor.7','bag.labor.8','bag.labor.8b','bag.dad.1']);
 const lmOf=k=>S.ed[k]&&S.ed[k].lm!==undefined?!!S.ed[k].lm:LMDEF.has(k);
@@ -447,7 +448,7 @@ function remFields(key){const r=S.rem[key]||{},ty=r.ty||'none',nm=key.replace(/[
   <label class="small">עד תאריך, לא חובה <input type="date" class="r-u" value="${r.u||''}"></label></div>
  <div class="r-com"><div class="small">שעות</div><div class="r-hs">${hoursOf(r).map(hourSel).join('')}</div><button type="button" class="mini" data-hadd="1">+ הוספת שעה</button>
  <div class="seg">${[['both','לשנינו'],['elad','לאלעד'],['maayan','למעין']].map(([v,l])=>`<label><input type="radio" name="rto_${nm}" value="${v}" ${(r.to||'both')===v?'checked':''}> ${l}</label>`).join('')}</div></div></fieldset>`}
-function readRem(f,key,label){const box=f.querySelector('.remf');if(!box)return true;const ty=box.dataset.ty;
+function readRem(f,key,label){const box=f.querySelector('.remf:not(.ctf)');if(!box)return true;const ty=box.dataset.ty;
  if(ty==='none'){delete S.rem[key];delete S.dd[key];return true}
  const hs=[...new Set([...box.querySelectorAll('.r-h')].map(x=>+x.value))].sort((a,b)=>a-b);if(!hs.length){toast('בחרו לפחות שעה אחת');return false}
  const r={ty,h:hs[0],hs,to:(box.querySelector('input[name^="rto_"]:checked')||{}).value||'both',t:label||''};
@@ -473,9 +474,10 @@ function remWhen(r){const h=hoursOf(r).map(x=>x+':00').join(', '),to={both:'לש
 function renderRem(){const ks=Object.keys(S.rem).filter(k=>S.rem[k]).sort((a,b)=>(remLabel(a)||S.rem[a].t||'').localeCompare(remLabel(b)||S.rem[b].t||'','he'));
  $('remList').innerHTML=ks.length?`<div class="card">${ks.map(k=>{const r=S.rem[k],dn=r.ty==='once'&&remDone(k);return `<div class="item${r.off?' done':''}"><input type="checkbox" class="ck" id="rm-${k}" data-remon="${k}" ${r.off?'':'checked'} aria-label="תזכורת פעילה"><div><label for="rm-${k}" class="nm">${esc(remLabel(k)||r.t||'')}</label><span class="note">${remWhen(r)}${dn?' · בוצע, לא תישלח':''}${r.off?' · כבויה':''}</span>${ddBox(k)}<div class="acts"><button class="mini" data-go="${remView(k)}">לפריט</button> <button class="mini" data-remdel="${k}">מחיקה</button></div></div></div>`}).join('')}</div>`:'<div class="card"><p style="margin:0">עוד אין תזכורות. מוסיפים תזכורת בכפתור "עריכה" של פריט, משימה או קופון.</p></div>'}
 function bi(k,it){const e=S.ed[k]||{};return {k,n:e.n||it[0],note:e.note!==undefined?e.note:it[1],st:it[2],q:e.q!==undefined?(e.q||undefined):it[4],def:it}}
-function editRow(r,gk){return `<form class="add item" data-efrm="${gk}" data-x="${r.mine??''}" data-bk="${r.k}" style="display:flex;flex-wrap:wrap"><input type="text" value="${esc(r.n)}" aria-label="שם הפריט"><input type="number" class="qn" inputmode="numeric" min="1" placeholder="כמה" aria-label="כמה צריך" value="${r.q??''}"><input type="text" class="nt" value="${esc(r.note||'')}" placeholder="הערה, לא חובה" aria-label="הערה" style="flex-basis:100%">${gk.startsWith('bag.')?`<label class="small" style="flex-basis:100%"><input type="checkbox" class="lmc" ${lmOf(r.k)?'checked':''}> לוקחים ברגע האחרון, ביציאה מהבית</label>`:''}${remFields(r.k)}<button class="btn">שמירה</button><button type="button" class="btn ghost" data-ecancel="1">ביטול</button>${r.mine===undefined&&S.ed[r.k]?`<button type="button" class="btn ghost" data-ereset="${r.k}">חזרה לנוסח המקורי</button>`:''}</form>`}
-function shopRow(r){const s=S.status[r.k]||0;return `<div class="item${s>=2?' done':''}" style="grid-template-columns:minmax(0,1fr)"><div><span class="nm"><b>${esc(r.n)}</b></span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}
- ${ddBox(r.k)}${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}
+function editRow(r,gk){return `<form class="add item" data-efrm="${gk}" data-x="${r.mine??''}" data-bk="${r.k}" style="display:flex;flex-wrap:wrap"><input type="text" value="${esc(r.n)}" aria-label="שם הפריט">${r.q?`<input type="number" class="qn" inputmode="numeric" min="1" placeholder="כמה" aria-label="כמה צריך" value="${r.q}">`:`<button type="button" class="mini" data-qshow="1">+ כמות</button><input type="number" class="qn" inputmode="numeric" min="1" placeholder="כמה" aria-label="כמה צריך" value="" style="display:none">`}<input type="text" class="nt" value="${esc(r.note||'')}" placeholder="הערה, לא חובה" aria-label="הערה" style="flex-basis:100%">${gk.startsWith('shop.')?(c=>`<fieldset class="remf ctf"><legend>איש קשר, לא חובה</legend><input type="text" class="ctn" value="${esc(c.n||'')}" placeholder="שם, חנות או מוכר" aria-label="שם איש קשר" style="width:100%;margin-bottom:6px"><input type="tel" class="ctp" value="${esc(c.p||'')}" placeholder="טלפון" aria-label="טלפון" dir="ltr" style="width:100%;margin-bottom:6px"><input type="text" class="ctx" value="${esc(c.note||'')}" placeholder="כתובת, מתי אוספים" aria-label="הערה לאיש הקשר" style="width:100%"></fieldset>`)(S.ct[r.k]||{}):''}${gk.startsWith('bag.')?`<label class="small" style="flex-basis:100%"><input type="checkbox" class="lmc" ${lmOf(r.k)?'checked':''}> לוקחים ברגע האחרון, ביציאה מהבית</label>`:''}${remFields(r.k)}<button class="btn">שמירה</button><button type="button" class="btn ghost" data-ecancel="1">ביטול</button>${r.mine===undefined&&S.ed[r.k]?`<button type="button" class="btn ghost" data-ereset="${r.k}">חזרה לנוסח המקורי</button>`:''}</form>`}
+function ctBox(k){const c=S.ct[k];if(!c||!(c.n||c.p||c.note))return '';return `<div class="qty" style="flex-wrap:wrap">איש קשר: ${esc(c.n||'')}${c.p?` <a class="mini" href="tel:${esc(c.p.replace(/[^\d+]/g,''))}">חיוג ${esc(c.p)}</a>`:''}${c.note?` <span class="small">· ${esc(c.note)}</span>`:''}</div>`}
+function shopRow(r){const s=S.status[r.k]||0;return `<div class="item${s>=2?' done':''}" style="grid-template-columns:minmax(0,1fr)"><div><span class="nm"><b>${esc(r.n)}</b>${bell(r.k)}</span>${r.note?`<span class="note">${esc(r.note)}</span>`:''}
+ ${ddBox(r.k)}${ctBox(r.k)}${r.q?`<div class="qty">יש לנו <input type="number" inputmode="numeric" min="0" data-qty="${r.k}" data-q="${r.q}" value="${esc(S.qty[r.k]??'')}" aria-label="כמה יש לנו"></div>`:''}
  <div class="stat">${STN.map((t,i)=>(i===3&&!/כיסא|עגלה/.test(r.n))?'':`<button class="${s===i?'on':''}" data-st="${r.k}" data-v="${i}">${t}</button>`).join('')}</div>
  ${s>=1?`<div class="price">מחיר <input type="number" inputmode="numeric" min="0" data-price="${r.k}" value="${S.price[r.k]??''}" aria-label="מחיר"> ₪</div>`:''}
  <div class="acts">${r.mine!==undefined?`<button class="mini" data-del="shop.${r.k.split('.')[1]}" data-x="${r.mine}">מחיקה</button> <button class="mini" data-ed="${r.k}" data-eg="shop.${r.k.split('.')[1]}">עריכה</button>`:`<button class="mini" data-hide="${r.k}">הסתרה</button> <button class="mini" data-ed="${r.k}" data-eg="${r.k.split('.').slice(0,2).join('.')}">עריכה</button>`}</div></div></div>`}
@@ -518,6 +520,8 @@ function renderCoupons(){if(!cpEditK&&$('cpRem')&&!$('cpRem').innerHTML)$('cpRem
  const row=x=>{const dd=x.d?pd(x.d):null,l=dd?Math.round((dd-t)/DAY):null,st=dd?(l<0?'פג':l===0?'פג היום':l===1?'פג מחר':'עוד '+l+' ימים'):'';
   return `<div class="item${x.u?' done':''}"><input type="checkbox" class="ck" id="cp-${x.k}" data-cpused="${x.k}" ${x.u?'checked':''} aria-label="מימשנו"><div><label for="cp-${x.k}" class="nm">${esc(x.n)}${x.w?' · '+esc(x.w):''}${bell('cp.'+x.k)}</label><span class="note"${!x.u&&l!==null&&l<=7?' style="color:#9b3048;font-weight:700"':''}>${dd?'בתוקף עד '+fmt(dd)+'.'+dd.getFullYear()+' · '+st:'בלי תאריך תפוגה'}</span>${ddBox('cp.'+x.k)}${x.c?`<div class="qty"><code dir="ltr" style="font-size:16px;user-select:all">${esc(x.c)}</code><button class="mini" data-cpcopy="${x.k}">העתקה</button></div>`:''}${x.img?`<div id="cpimg-${x.k}"></div><button class="mini" data-cpimg="${x.k}">הצגת תמונה</button> `:''}<div class="acts"><button class="mini" data-cped="${x.k}">עריכה</button> <button class="mini" data-cpdel="${x.k}">מחיקה</button></div></div></div>`};
  $('cpList').innerHTML=(act.length?`<div class="card">${act.map(row).join('')}</div>`:'<div class="card"><p style="margin:0">עוד אין קופונים. מוסיפים למעלה.</p></div>')+(used.length?`<details class="grp" data-g="c.used"${S.open==='c.used'?' open':''}><summary><h3>מומשו (${used.length})</h3></summary><div class="items">${used.map(row).join('')}</div></details>`:'')}
+let remDayOpen=false;
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='remDay')remDayOpen=e.target.open},true);
 function renderHome(){
  const t=today(),b=S.birth?pd(S.birth):null;
  if(b&&t>=b){const d=Math.round((t-b)/DAY);$('hTitle').textContent=d===0?'פיצקית נולדה היום':`פיצקית בת ${d} ${d===1?'יום':'ימים'}`;$('hSub').textContent='נולדה ב-'+fmt(b)+'.'+b.getFullYear()}
@@ -526,11 +530,11 @@ function renderHome(){
  const lim=new Date(t.getTime()+7*DAY);
  let ts=allTasks().filter(x=>!S.hide['task.'+x.id]&&!S.done['task.'+x.id]&&x.d&&(!(b&&t>=b)||x.after||x.mine)).sort((a,b)=>a.d-b.d);
  let near=ts.slice(0,3);
- $('weekList').innerHTML=near.length?near.map(x=>`<li><input type="checkbox" class="ck" data-task="${x.id}" aria-label="סימון"><div><b>${esc(x.n)}</b><span class="note">${fmt(x.d)}${x.d<t?' · כבר עבר התאריך, אין לחץ':''} · ${esc(x.who)}${x.note?' · '+esc(x.note):''}</span></div></li>`).join(''):'<li style="display:block">הכול מסומן. כל הכבוד לכם.</li>';
+ $('weekList').innerHTML=near.length?near.map(x=>`<li><input type="checkbox" class="ck" data-task="${x.id}" aria-label="סימון"><div><button class="linkbtn" data-tgo="${x.id}" style="padding:0;text-align:start"><b>${esc(x.n)}</b></button><span class="note">${fmt(x.d)}${x.d<t?' · כבר עבר התאריך, אין לחץ':''} · ${esc(x.who)}${x.note?' · '+esc(x.note):''}</span></div></li>`).join(''):'<li style="display:block">הכול מסומן. כל הכבוד לכם.</li>';
  const cps=S.coupons.filter(x=>!x.u&&x.d).map(x=>({x,l:Math.round((pd(x.d)-t)/DAY)})).filter(o=>o.l>=0&&o.l<=30).sort((a,b)=>a.l-b.l);
  if(cps.length)$('weekList').innerHTML+=cps.map(({x,l})=>`<li><input type="checkbox" class="ck" data-cpused="${x.k}" aria-label="מימשנו"><div><button class="linkbtn" data-go="coupons" style="padding:0;text-align:start"><b>קופון: ${esc(x.n)}${x.w?' · '+esc(x.w):''}</b></button><span class="note">${l===0?'פג היום':l===1?'פג מחר':'פג בעוד '+l+' ימים'} · ${fmt(pd(x.d))}</span></div></li>`).join('');
  const rt=Object.keys(S.rem).filter(k=>repToday(S.rem[k]));
- if(rt.length)$('weekList').innerHTML+=rt.map(k=>`<li><span style="color:var(--plum);padding-top:2px">${BELL}</span><div><button class="linkbtn" data-go="${remView(k)}" style="padding:0;text-align:start"><b>${esc(remLabel(k)||S.rem[k].t||'')}</b></button>${ddBox(k)}</div></li>`).join('');
+ if(rt.length){const dn=rt.filter(k=>ddCount(k)>=hoursOf(S.rem[k]).length).length;$('weekList').innerHTML+=`<li style="display:block"><details id="remDay" data-g="home.remday"${remDayOpen?' open':''}><summary style="cursor:pointer"><span style="color:var(--plum)">${BELL}</span> <b>תזכורות להיום: ${dn} מתוך ${rt.length}</b></summary>${rt.map(k=>`<div style="padding:8px 0 4px;border-top:1px solid var(--line);margin-top:6px"><button class="linkbtn" data-go="${remView(k)}" style="padding:0;text-align:start">${esc(remLabel(k)||S.rem[k].t||'')}</button>${ddBox(k)}</div>`).join('')}</details></li>`}
  $('tiles').innerHTML=TILES.map(([go,tl,d,f],i)=>{const v=f?f():null;return `<button class="tile" data-go="${go}"><span class="hd"><span class="dot" style="background:var(--lav2)"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span><h3>${tl}</h3></span>${v!==null?`<span class="bar" aria-label="${v}%"><i style="width:${v}%"></i></span>`:''}</button>`}).join('');
 }
 
@@ -542,7 +546,7 @@ function renderTasks(){
  const t=today(),ts=allTasks(),hidden=ts.filter(x=>S.hide['task.'+x.id]),vis=ts.filter(x=>!S.hide['task.'+x.id]);
  const open=vis.filter(x=>!S.done['task.'+x.id]).sort((a,b)=>(a.d?a.d.getTime():9e15)-(b.d?b.d.getTime():9e15)),done=vis.filter(x=>S.done['task.'+x.id]);
  const when=x=>{if(!x.d)return 'בלי דד ליין';if(x.after&&!S.birth){const n=TASKS.find(q=>q[0]===x.id)[2];return n+' ימים אחרי הלידה'}return 'עד '+fmt(x.d)};
- const row=x=>{if(tEditK===x.id)return `<form class="item" data-tefrm="${x.id}" style="display:block"><b>${esc(x.n)}</b>${remFields('task.'+x.id)}<div style="display:flex;gap:10px"><button class="btn">שמירה</button><button type="button" class="btn ghost" data-tcancel="1">ביטול</button></div></form>`;const late=x.d&&x.d<t&&!S.done['task.'+x.id];return `<div class="item${S.done['task.'+x.id]?' done':''}"><input type="checkbox" class="ck" id="tk-${x.id}" data-task="${x.id}" ${S.done['task.'+x.id]?'checked':''}><div><label for="tk-${x.id}" class="nm">${esc(x.n)}${bell('task.'+x.id)}</label><span class="note"><span class="due${late?' late':''}">${when(x)}${late?', עבר':''}</span> · ${esc(x.who)}${x.note?' · '+esc(x.note):''}${TLINK[x.id]?` · <a href="${TLINK[x.id][0]}" target="_blank" rel="noopener">${TLINK[x.id][1]}</a>`:''}</span>${ddBox('task.'+x.id)}<div class="acts">${x.mine?`<button class="mini" data-tdel="${x.i}">מחיקה</button>`:`<button class="mini" data-hide="task.${x.id}">הסתרה</button>`} <button class="mini" data-ted="${x.id}">עריכה</button>${x.d&&!S.done['task.'+x.id]&&!(x.after&&!S.birth)?` <a class="mini" target="_blank" rel="noopener" href="${gcal(x)}">ליומן</a>`:''}</div></div></div>`};
+ const row=x=>{if(tEditK===x.id)return `<form class="item add" id="tEditForm" data-tefrm="${x.id}" style="display:flex;flex-wrap:wrap"><input type="text" class="tn" value="${esc(x.n)}" aria-label="שם המשימה" style="flex-basis:100%"><input type="text" class="nt" value="${esc(x.note||'')}" placeholder="הערה, לא חובה" aria-label="הערה" style="flex-basis:100%"><label class="small" style="flex-basis:100%">תאריך <input type="date" class="td" value="${x.d?iso(x.d):''}"></label>${remFields('task.'+x.id)}<button class="btn">שמירה</button><button type="button" class="btn ghost" data-tcancel="1">ביטול</button>${!x.mine&&S.ted[x.id]?`<button type="button" class="btn ghost" data-treset="${x.id}">חזרה לנוסח המקורי</button>`:''}</form>`;const late=x.d&&x.d<t&&!S.done['task.'+x.id];return `<div class="item${S.done['task.'+x.id]?' done':''}"><input type="checkbox" class="ck" id="tk-${x.id}" data-task="${x.id}" ${S.done['task.'+x.id]?'checked':''}><div><label for="tk-${x.id}" class="nm">${esc(x.n)}${bell('task.'+x.id)}</label><span class="note"><span class="due${late?' late':''}">${when(x)}${late?', עבר':''}</span> · ${esc(x.who)}${x.note?' · '+esc(x.note):''}${TLINK[x.id]?` · <a href="${TLINK[x.id][0]}" target="_blank" rel="noopener">${TLINK[x.id][1]}</a>`:''}</span>${ddBox('task.'+x.id)}<div class="acts">${x.mine?`<button class="mini" data-tdel="${x.i}">מחיקה</button>`:`<button class="mini" data-hide="task.${x.id}">הסתרה</button>`} <button class="mini" data-ted="${x.id}">עריכה</button>${x.d&&!S.done['task.'+x.id]&&!(x.after&&!S.birth)?` <a class="mini" target="_blank" rel="noopener" href="${gcal(x)}">ליומן</a>`:''}</div></div></div>`};
  const A=open.filter(x=>!(x.after&&!S.birth)),B=open.filter(x=>x.after&&!S.birth);
  $('taskGroups').innerHTML=(open.length?'':'<div class="card"><p style="margin:0">הכול מסומן. כל הכבוד לכם.</p></div>')+(A.length?`<div class="card">${A.map(row).join('')}</div>`:'')+(B.length?`<h2 style="margin:18px 4px 8px">אחרי הלידה</h2><p class="intro" style="margin-top:0">כשתזינו תאריך לידה בסידורים אחרי הלידה, יופיעו כאן תאריכים.</p><div class="card">${B.map(row).join('')}</div>`:'')
  +(done.length?`<details class="grp" data-g="t.done"><summary><h3>בוצע (${done.length})</h3></summary><div class="items">${done.map(row).join('')}</div></details>`:'')
@@ -760,6 +764,7 @@ document.addEventListener('click',async e=>{
  if(d.cpdel){const sn=snap(),k=d.cpdel;S.coupons=S.coupons.filter(c=>c.k!==k);delete S.rem['cp.'+k];save();rerender();toast('נמחק',sn);setTimeout(()=>{if(!S.coupons.some(c=>c.k===k))dropImg(k)},15000);return}
  if(d.ed){editK=d.ed;S.open=d.eg;rerender();const f=document.querySelector('[data-efrm] input[type=text]');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}
  if(d.ecancel){editK=null;rerender();return}
+ if(d.qshow){t.style.display='none';const q=t.parentElement.querySelector('.qn');q.style.display='';q.focus();return}
  if(d.ereset){delete S.ed[d.ereset];editK=null;save();rerender();return}
  if(d.hadd){const box=t.closest('.r-com').querySelector('.r-hs'),last=[...box.querySelectorAll('.r-h')].pop(),h=Math.min(23,(last?+last.value:9)+4);box.insertAdjacentHTML('beforeend',hourSel(h));return}
  if(d.hdel){const box=t.closest('.r-hs');if(box.querySelectorAll('.hrow').length>1)t.closest('.hrow').remove();else toast('צריך לפחות שעה אחת');return}
@@ -767,6 +772,8 @@ document.addEventListener('click',async e=>{
  if(d.remdel){const sn=snap();delete S.rem[d.remdel];save();rerender();toast('נמחק',sn);return}
  if(d.ted){tEditK=d.ted;rerender();return}
  if(d.tcancel){tEditK=null;rerender();return}
+ if(d.treset){delete S.ted[d.treset];tEditK=null;save();rerender();return}
+ if(d.tgo){tEditK=d.tgo;nav('tasks');setTimeout(()=>{const f=$('tEditForm');if(f){f.scrollIntoView({block:'center'});f.querySelector('.tn').focus()}},80);return}
  if(d.hide){const sn=snap();S.hide[d.hide]=1;save();rerender();toast('הוסתר',sn);return}
  if(d.log||d.lend||d.lswap){logAct(d);return}
  if(d.cdel!==undefined){const sn=snap();S.ctx.splice(+d.cdel,1);save();renderTimer();toast('הציר נמחק',sn);return}
@@ -828,10 +835,15 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f
   const lmc=f.querySelector('.lmc');k=f.dataset.x?gk+'.x'+f.dataset.x:f.dataset.bk;if(!readRem(f,k,v))return;
   if(f.dataset.x){const it=(S.extra[gk]||[]).find(x=>x.k===f.dataset.x);if(it){if(v)it.n=v;it.note=nt;if(qv>0)it.q=qv;else delete it.q;q=it.q}if(lmc){if(lmc.checked)S.ed[k]={lm:1};else delete S.ed[k]}}
   else{const g=LISTS[ln].find(x=>x.id===gid),it=g&&g.items[g.keys.indexOf(k.split('.').pop())];if(it){const e={};if(v&&v!==it[0])e.n=v;if(nt!==(it[1]||''))e.note=nt;if((qv||0)!==(it[4]||0))e.q=qv||0;if(lmc&&lmc.checked!==LMDEF.has(k))e.lm=lmc.checked?1:0;if(Object.keys(e).length)S.ed[k]=e;else delete S.ed[k];q=bi(k,it).q}}
+  {const cn=f.querySelector('.ctn');if(cn){const c={n:cn.value.trim(),p:f.querySelector('.ctp').value.trim(),note:f.querySelector('.ctx').value.trim()};if(c.n||c.p||c.note)S.ct[k]=c;else delete S.ct[k]}}
   if(q&&+S.qty[k]>=q){if(ln==='shop'){if((S.status[k]||0)<2)S.status[k]=2}else S.done[k]=true}
   editK=null;S.open=gk;save();rerender();return}
  if(f.id==='cpAdd'){cpSubmit();return}
- if(f.dataset.tefrm){const id=f.dataset.tefrm,x=allTasks().find(q=>q.id===id);if(!readRem(f,'task.'+id,x?x.n:''))return;tEditK=null;save();rerender();return}
+ if(f.dataset.tefrm){const id=f.dataset.tefrm,x=allTasks().find(q=>q.id===id);if(!x)return;const n=f.querySelector('.tn').value.trim()||x.n,nt=f.querySelector('.nt').value.trim(),dd=f.querySelector('.td').value;
+  if(!readRem(f,'task.'+id,n))return;
+  if(x.mine){const u=S.tasks[x.i];u.n=n;u.note=nt;u.d=dd||''}
+  else{const T=TASKS.find(t=>t[0]===id),o={},d0=iso(taskDate(T));if(n!==T[1])o.n=n;if(nt!==(T[4]||''))o.note=nt;if(dd&&dd!==d0)o.d=dd;if(Object.keys(o).length)S.ted[id]=o;else delete S.ted[id]}
+  tEditK=null;save();rerender();return}
  if(f.id==='taskAdd'){if(!v)return;S.tasks.push({k:newk(),n:v,d:f.querySelector('input[type=date]').value,who:f.querySelector('select').value});save();rerender();f.reset();return}
  if(f.id==='apptAdd'){if(!v)return;S.appts.push({k:newk(),n:v,d:f.querySelector('input[type=date]').value,done:false});save();renderMed();return}
  if(f.id==='callAdd'){const tel=f.querySelector('input[type=tel]').value.trim();if(!v)return;S.calls.push({k:newk(),n:v,p:tel,h:''});save();renderCalls();return}
@@ -839,9 +851,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f
 window.addEventListener('hashchange',()=>{if(cur()!==shown)go(cur())});window.addEventListener('popstate',()=>{if(cur()!==shown)go(cur())});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS'||!d.open)return;for(const o of d.parentElement.children)if(o!==d&&o.tagName==='DETAILS'&&o.open)o.open=false},true);
 function applyDefaults(){
- for(const k of ['done','hide','extra','status','price','med','money','tour','qty','ed','rem','dd'])S[k]=S[k]||{};
+ for(const k of ['done','hide','extra','status','price','med','money','tour','qty','ed','rem','dd','ct','ted'])S[k]=S[k]||{};
  for(const k of ['tasks','appts','ctx','journal','calls','blog','kicks','coupons'])S[k]=S[k]||[];
  for(const name of Object.keys(LISTS))for(const g of LISTS[name])g.items.forEach((it,i)=>{const k=name+'.'+g.id+'.'+g.keys[i];if(it[2]!==undefined){if(name==='shop'){if(S.status[k]===undefined)S.status[k]=it[2]}else if(S.done[k]===undefined)S.done[k]=true}});
+ if(!S.boughtv){for(const k of ['shop.car.0','shop.car.1','shop.bath.0'])if((S.status[k]||0)<1)S.status[k]=1;S.boughtv=1}
  if(!S.tensv){S.done['bag.labor.17']=true;S.tensv=1}
  if(!S.splitv){for(const nk in SPLIT){const ok=SPLIT[nk];for(const f of ['done','status','hide'])if(S[f][ok]!==undefined&&S[f][nk]===undefined)S[f][nk]=S[f][ok]}S.splitv=1}
  for(const k in S.status)if(S.status[k]===3&&/^shop\.(sleep|diaper)\./.test(k))S.status[k]=2;
