@@ -20,11 +20,19 @@ export function atIL(ymd, h) { // Israel wall clock -> instant
 const addDays = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * D).toISOString().slice(0, 10);
 const dow = ymd => new Date(ymd + 'T12:00:00Z').getUTCDay();
 
+const hoursOf = r => (r.hs && r.hs.length ? r.hs : [+r.h]).map(Number).sort((a, b) => a - b);
+const daysBetween = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / D);
+export function repOn(r, y) {
+  if (r.u && y > r.u) return false;
+  if (r.ev) return !!r.s && y >= r.s && daysBetween(r.s, y) % r.ev === 0;
+  return (r.days || []).includes(dow(y));
+}
+// occurrences: [{at: Date, day: 'YYYY-MM-DD', i: index of the hour within that day}]
 export function occurrences(r, from, to) {
-  if (r.ty === 'once') return r.d ? [atIL(r.d, +r.h)] : [];
-  const out = [];
+  const hs = hoursOf(r), out = [];
+  if (r.ty === 'once') { if (r.d) hs.forEach((h, i) => out.push({ at: atIL(r.d, h), day: r.d, i })); return out; }
   for (let y = addDays(ymdIL(from), -1); y <= addDays(ymdIL(to), 1); y = addDays(y, 1)) {
-    if ((r.days || []).includes(dow(y)) && (!r.u || y <= r.u)) out.push(atIL(y, +r.h));
+    if (repOn(r, y)) hs.forEach((h, i) => out.push({ at: atIL(y, h), day: y, i }));
   }
   return out;
 }
@@ -41,7 +49,8 @@ export function due(alerts, windows, last, now, sent = {}) {
   const out = [];
   for (const r of alerts) {
     for (const o of occurrences(r, new Date(now - 3 * D), new Date(now + 3 * D))) {
-      const e = effective(o, windows).getTime();
+      if (r.dd && r.dd.d === o.day && o.i < r.dd.c) continue; // already done today
+      const e = effective(o.at, windows).getTime();
       const key = r.id.replace(/[.#$\[\]\/]/g, ',');
       if (e > last && e <= now && !(sent[key] >= e)) out.push({ id: r.id, key, to: r.to || 'both', t: r.t, at: e });
     }
